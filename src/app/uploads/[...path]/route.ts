@@ -70,7 +70,7 @@ export async function GET(
 ) {
   const { path: parts } = await params;
   const path = resolvePath(parts);
-  const info = path ? await stat(path).catch(() => null) : null;
+  const info = path ? await stat(/*turbopackIgnore: true*/ path).catch(() => null) : null;
   if (!(path && info?.isFile())) {
     return notFound();
   }
@@ -102,7 +102,7 @@ export async function GET(
   if (info.size === 0) {
     return new Response(null, { headers });
   }
-  const file = await open(path);
+  const file = await open(/*turbopackIgnore: true*/ path);
   const stream = file.createReadStream({ start, end });
   return new Response(Readable.toWeb(stream) as unknown as ReadableStream, {
     status: range ? 206 : 200,

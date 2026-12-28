@@ -1,5 +1,17 @@
-node_modules
-.next
 .git
-npm-debug.log
-.env.local
+.env*
+.next
+node_modules
+*.log
+*.tsbuildinfo
+playwright-report
+test-results
+
+# Content lives in mounted folders and never in the image
+src/content
+public/documents
+public/portfolio-images
+public/profile-picture
+public/projects
+public/projects-jpg
+public/projects-thumbnails

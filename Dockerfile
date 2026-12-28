@@ -1,28 +1,34 @@
-FROM oven/bun:1.3.4-alpine AS base
+FROM oven/bun:1.5.0-alpine AS base
+WORKDIR /app
 
 FROM base AS deps
-WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile --ignore-scripts
 
 FROM base AS builder
-WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN bun run build
 
 FROM base AS runner
-WORKDIR /app
 ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
 
-RUN apk add --no-cache ghostscript python3 py3-pillow py3-pdf2image poppler-utils libwebp-tools && \
+# PDFium renders the project PDFs, see scripts/convert-pdf.py
+RUN apk add --no-cache python3 py3-pillow && \
+    apk add --no-cache --virtual .pip py3-pip && \
+    pip install --no-cache-dir --break-system-packages --no-deps pypdfium2==5.16.1 && \
+    apk del .pip && \
     addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 nextjs
 
 COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
-COPY --from=builder --chown=nextjs:nodejs /app/scripts ./scripts
+COPY scripts ./scripts
+# For scripts/admin-link.ts
+COPY src/server/auth.ts src/server/json-store.ts src/server/paths.ts ./src/server/
 
 USER nextjs
 EXPOSE 3000

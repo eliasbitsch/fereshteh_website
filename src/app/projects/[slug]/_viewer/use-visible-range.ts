@@ -35,18 +35,18 @@ export function useVisibleRange(
     let previous = view.scrollTop;
     const update = () => {
       frame = 0;
-      const window = view.clientHeight;
+      const visible = view.clientHeight;
       const height = sheet.offsetHeight;
-      if (!(window && height)) {
+      if (!(visible && height)) {
         return;
       }
-      const step = window / STEP;
+      const step = visible / STEP;
       const isUp = view.scrollTop < previous;
       previous = view.scrollTop;
       const top = Math.floor((view.scrollTop - sheet.offsetTop) / step) * step;
-      const bottom = top + window + step;
-      const above = window * (isUp ? AHEAD : BEHIND);
-      const below = window * (isUp ? BEHIND : AHEAD);
+      const bottom = top + visible + step;
+      const above = visible * (isUp ? AHEAD : BEHIND);
+      const below = visible * (isUp ? BEHIND : AHEAD);
       const next = {
         from: top / height,
         to: bottom / height,

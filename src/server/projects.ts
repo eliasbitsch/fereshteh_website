@@ -158,6 +158,26 @@ export function restoreProject(key: string): void {
   restoreCovers(key, pdf.deletedAt);
 }
 
+export interface DeletedProject {
+  key: string;
+  title: string;
+  deletedAt: number;
+}
+
+export function listDeleted(): DeletedProject[] {
+  const seen = new Set(projectKeys());
+  const deleted: DeletedProject[] = [];
+  for (const { name, deletedAt } of listTrash("projects")) {
+    const key = name.replace(/\.pdf$/i, "");
+    // The trash also holds replaced PDFs; only the newest one counts.
+    if (!seen.has(key)) {
+      seen.add(key);
+      deleted.push({ key, title: readTitle(key) || key, deletedAt });
+    }
+  }
+  return deleted;
+}
+
 /** Removes deleted projects for good once they left the trash. */
 export function cleanUp(): void {
   emptyOldTrash();

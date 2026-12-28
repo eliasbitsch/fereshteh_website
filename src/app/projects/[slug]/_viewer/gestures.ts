@@ -49,6 +49,7 @@ export function attachGestures(box: HTMLElement, zoom: LiveZoom): () => void {
   );
 
   // -- Trackpad pinch in Safari -----------------------------------------------
+  let isPinching = false;
   let lastScale = 1;
   const onGesture = (event: Event) => {
     event.preventDefault();
@@ -70,7 +71,6 @@ export function attachGestures(box: HTMLElement, zoom: LiveZoom): () => void {
   }
 
   // -- Two fingers ------------------------------------------------------------
-  let isPinching = false;
   let last = { distance: 1, x: 0, y: 0 };
   const read = ([a, b]: TouchList | Touch[]) => ({
     distance: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1,
@@ -164,7 +164,7 @@ export function attachGestures(box: HTMLElement, zoom: LiveZoom): () => void {
   box.addEventListener("pointercancel", endDrag, { signal });
 
   // -- Keys -------------------------------------------------------------------
-  addEventListener(
+  window.addEventListener(
     "keydown",
     (event) => {
       if (event.ctrlKey || event.metaKey || event.altKey) {

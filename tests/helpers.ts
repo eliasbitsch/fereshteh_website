@@ -29,7 +29,6 @@ export interface Sandbox {
 export function createSandbox({ withRealContent = false } = {}): Sandbox {
   const root = mkdtempSync(join(tmpdir(), "fh-test-"));
   vi.spyOn(process, "cwd").mockReturnValue(root);
-  vi.resetModules();
 
   const write: Sandbox["write"] = (path, data = "x") => {
     const full = join(root, path);
@@ -43,7 +42,6 @@ export function createSandbox({ withRealContent = false } = {}): Sandbox {
       "content",
       "projects-metadata",
       "projects-order",
-      "portfolio-order",
     ]) {
       const file = `src/content/data/${name}.json`;
       if (existsSync(join(REPO, file))) {

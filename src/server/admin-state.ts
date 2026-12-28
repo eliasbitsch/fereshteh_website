@@ -5,7 +5,7 @@ import { getContent, getRevision } from "./content";
 import { conversionState } from "./conversion";
 import { publicDir } from "./paths";
 import { pdfFile } from "./project-files";
-import { getProjects } from "./projects";
+import { type DeletedProject, getProjects, listDeleted } from "./projects";
 
 export const RESUME_NAME = "cv_Fereshteh_Hosseini.pdf";
 export const resumeFile = () => publicDir("documents", RESUME_NAME);
@@ -21,15 +21,23 @@ export interface AdminState {
   content: ContentData;
   revision: string;
   projects: AdminProject[];
+  /** Can be brought back until the trash is emptied. */
+  deleted: DeletedProject[];
   resume: FileInfo | null;
 }
 
-export const getAdminProjects = (): AdminProject[] =>
+const getAdminProjects = (): AdminProject[] =>
   getProjects().map((project) => ({
     ...project,
     pdfBytes: statSync(pdfFile(project.key)).size,
     conversion: conversionState(project.key),
   }));
+
+/** What every project route answers with. */
+export const getProjectLists = () => ({
+  projects: getAdminProjects(),
+  deleted: listDeleted(),
+});
 
 export function getResume(): FileInfo | null {
   const path = resumeFile();
@@ -50,7 +58,7 @@ export function getAdminState(): AdminState {
   return {
     content,
     revision: getRevision(content),
-    projects: getAdminProjects(),
+    ...getProjectLists(),
     resume: getResume(),
   };
 }

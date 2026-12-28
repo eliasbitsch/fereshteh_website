@@ -60,7 +60,7 @@ function runNext(): void {
   const child = spawn(
     "python3",
     [
-      join(process.cwd(), "scripts/convert-pdf.py"),
+      join(/*turbopackIgnore: true*/ process.cwd(), "scripts/convert-pdf.py"),
       pdfFile(key),
       publicDir("projects-jpg"),
       imageFolder(key),

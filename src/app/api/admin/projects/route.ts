@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { normalizeProjectFilename } from "~/lib/projects";
-import { getAdminProjects } from "~/server/admin-state";
+import { getProjectLists } from "~/server/admin-state";
 import { enqueue } from "~/server/conversion";
 import { adminRoute, HttpError } from "~/server/http";
 import { publicDir } from "~/server/paths";
@@ -12,7 +12,7 @@ import {
   receiveFile,
 } from "~/server/upload";
 
-export const GET = adminRoute(() => ({ projects: getAdminProjects() }));
+export const GET = adminRoute(() => getProjectLists());
 
 /** Readable and safe on every system; the file name becomes the first title. */
 function keyFromFileName(name: string): string {
@@ -54,5 +54,5 @@ export const POST = adminRoute(async (request) => {
     }
   );
   enqueue(key);
-  return { key, projects: getAdminProjects() };
+  return { key, ...getProjectLists() };
 });

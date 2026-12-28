@@ -1,4 +1,4 @@
-import { getAdminProjects } from "./admin-state";
+import { getProjectLists } from "./admin-state";
 import { adminRoute, HttpError } from "./http";
 import { projectKeys } from "./project-files";
 import { ProjectError } from "./projects";
@@ -28,6 +28,6 @@ export function projectRoute(
         ? new HttpError(409, error.message)
         : error;
     }
-    return { projects: getAdminProjects() };
+    return getProjectLists();
   });
 }

@@ -1,27 +1,36 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { HeroSection } from "~/app/_components/hero-section";
+import { HeroSection } from "~/app/(site)/_components/hero-section";
 
-describe("HeroSection Component", () => {
-  const defaultProps = {
-    name: "Fereshteh Hosseini",
-    bio: "Architect and Designer",
-    availableForWork: true,
-    showResumeButton: true,
-  };
+const hero = {
+  name: "Fereshteh Hosseini",
+  bio: "Architect and Designer",
+  availableForWork: true,
+  showResumeButton: true,
+};
 
-  it("should render the hero section", () => {
-    render(<HeroSection {...defaultProps} />);
-
-    // Check if main heading exists
-    const heading = screen.getByRole("heading", { level: 1 });
-    expect(heading).toBeInTheDocument();
+describe("HeroSection", () => {
+  it("shows the name as the main heading", () => {
+    render(<HeroSection hero={hero} />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "Fereshteh Hosseini"
+    );
+    expect(screen.getByText("Architect and Designer")).toBeInTheDocument();
   });
 
-  it("should display the name", () => {
-    render(<HeroSection {...defaultProps} />);
-
-    // Check if the name is visible
-    expect(screen.getByText(/Fereshteh/i)).toBeInTheDocument();
+  it("shows badge and resume only when they are switched on", () => {
+    const { rerender } = render(<HeroSection hero={hero} />);
+    expect(screen.getByText("Available for work")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Get resume" })).toHaveAttribute(
+      "href",
+      "/documents/cv_Fereshteh_Hosseini.pdf"
+    );
+    rerender(
+      <HeroSection
+        hero={{ ...hero, availableForWork: false, showResumeButton: false }}
+      />
+    );
+    expect(screen.queryByText("Available for work")).toBeNull();
+    expect(screen.queryByRole("link")).toBeNull();
   });
 });

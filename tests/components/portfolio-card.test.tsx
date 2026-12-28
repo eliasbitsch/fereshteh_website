@@ -1,34 +1,27 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { PortfolioCard } from "~/app/_components/portfolio-card";
+import { PortfolioCard } from "~/app/(site)/_components/portfolio-card";
 
-describe("PortfolioCard Component", () => {
-  const mockProject = {
-    title: "Test Project",
-    slug: "test-project",
-    subtitle: "A test project subtitle",
-    thumbnailPath: "/test-thumbnail.jpg",
-  };
+const project = {
+  key: "test-project",
+  title: "Test Project",
+  subtitle: "A test project subtitle",
+  pdfPath: "/projects/test-project.pdf",
+  coverPath: null,
+};
 
-  it("should render project title", () => {
-    render(<PortfolioCard {...mockProject} />);
-
+describe("PortfolioCard", () => {
+  it("shows title and subtitle", () => {
+    render(<PortfolioCard project={project} />);
     expect(screen.getByText("Test Project")).toBeInTheDocument();
-  });
-
-  it("should render project subtitle", () => {
-    render(<PortfolioCard {...mockProject} />);
-
     expect(screen.getByText("A test project subtitle")).toBeInTheDocument();
   });
 
-  it("should have correct link", () => {
-    render(<PortfolioCard {...mockProject} />);
-
-    const link = screen.getByRole("link");
-    expect(link).toHaveAttribute(
+  it("links to the project page", () => {
+    render(<PortfolioCard project={project} />);
+    expect(screen.getByRole("link")).toHaveAttribute(
       "href",
-      expect.stringContaining("test-project")
+      "/projects/Test%20Project"
     );
   });
 });
