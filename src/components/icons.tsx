@@ -41,6 +41,7 @@ export const Icons = {
   ChevronLeft: line(<><path d="M15 18l-6-6 6-6" /></>),
   ChevronRight: line(<><path d="M9 18l6-6-6-6" /></>),
   ArrowUp: line(<><path d="M5 12l7-7 7 7M12 19V5" /></>),
+  ArrowDown: line(<><path d="M12 5v14M19 12l-7 7-7-7" /></>),
   Minus: line(<><path d="M5 12h14" /></>),
   Plus: line(<><path d="M12 5v14M5 12h14" /></>),
   Maximize: line(<><path d="M8 3H5a2 2 0 00-2 2v3M21 8V5a2 2 0 00-2-2h-3M3 16v3a2 2 0 002 2h3M16 21h3a2 2 0 002-2v-3" /></>),

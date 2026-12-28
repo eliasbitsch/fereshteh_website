@@ -30,8 +30,16 @@ export function ProjectViewer({ project, images }: ProjectViewerProps) {
   const zoom = useZoom({ scroller, page, ratio: sheet?.ratio ?? 0 });
 
   useEffect(() => {
-    // Arrow keys, Page Up/Down, Home and End scroll the sheet right away.
-    scroller.current?.focus({ preventScroll: true });
+    // Arrow keys, Page Up/Down, Home and End scroll the sheet right away. No
+    // focus ring for that, nobody has used the keyboard yet.
+    const box = scroller.current;
+    if (box) {
+      box.dataset.quietFocus = "";
+      box.focus({ preventScroll: true });
+      box.addEventListener("blur", () => delete box.dataset.quietFocus, {
+        once: true,
+      });
+    }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !event.defaultPrevented) {
         router.push("/#projects");

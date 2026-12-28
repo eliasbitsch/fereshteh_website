@@ -1,6 +1,6 @@
+import { SkillMark } from "~/components/skill-mark";
 import { Marquee } from "~/components/ui/marquee";
 import { Tooltip } from "~/components/ui/tooltip";
-import { getSkillIcon } from "~/config/skill-icons";
 import type { Skill } from "~/lib/content";
 
 interface SkillsCardProps {
@@ -40,30 +40,6 @@ function SkillLink({ skill }: { skill: Skill }) {
   ) : (
     <span aria-label={skill.name} role="img">
       <SkillMark skill={skill} />
-    </span>
-  );
-}
-
-export function SkillMark({ skill }: { skill: Skill }) {
-  if (skill.customIcon) {
-    return (
-      // SVG: nothing to optimize
-      <img
-        alt=""
-        className="size-10 object-contain"
-        height={40}
-        loading="lazy"
-        src={skill.customIcon}
-        width={40}
-      />
-    );
-  }
-  const Icon = getSkillIcon(skill.icon);
-  return Icon ? (
-    <Icon className="size-10" />
-  ) : (
-    <span className="flex size-10 items-center justify-center rounded-md bg-secondary font-medium text-xs">
-      {skill.name.slice(0, 2)}
     </span>
   );
 }

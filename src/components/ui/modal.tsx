@@ -12,6 +12,8 @@ interface ModalProps {
   onClosed: () => void;
   /** With unsaved input, closing asks first. */
   isDirty?: boolean;
+  /** Turns true when the task is finished: the window closes by itself. */
+  isDone?: boolean;
   /** While true the window stays open. */
   isBusy?: boolean;
   width?: string;
@@ -24,6 +26,7 @@ export function Modal({
   title,
   onClosed,
   isDirty,
+  isDone,
   isBusy,
   width,
   children,
@@ -41,6 +44,12 @@ export function Modal({
       element.showModal();
     }
   }, []);
+
+  useEffect(() => {
+    if (isDone) {
+      dialog.current?.close();
+    }
+  }, [isDone]);
 
   const close = () => dialog.current?.close();
   const requestClose = () => {

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Icons } from "~/components/icons";
 import { Button } from "~/components/ui/button";
+import { cx } from "~/lib/cva";
 import type { Zoom } from "./use-zoom";
 
 interface ZoomBarProps {
@@ -14,17 +15,22 @@ interface ZoomBarProps {
 export function ZoomBar({ zoom, scroller }: ZoomBarProps) {
   const isScrolled = useIsScrolled(scroller);
   const percent = Math.round(zoom.value * 100);
+  const toTop = (className: string) => (
+    <Button
+      aria-label="Back to top"
+      className={className}
+      onClick={() => scroller.current?.scrollTo({ top: 0, behavior: "smooth" })}
+      size="icon"
+      variant="ghost"
+    >
+      <Icons.ArrowUp className="size-4.5" />
+    </Button>
+  );
   return (
+    <>
+    {toTop(cx("max-sm:hidden", !isScrolled && "invisible"))}
     <div className="zoom-bar">
-      <Button
-        aria-label="Back to top"
-        className={isScrolled ? "" : "invisible max-sm:hidden"}
-        onClick={() => scroller.current?.scrollTo({ top: 0, behavior: "smooth" })}
-        size="icon"
-        variant="ghost"
-      >
-        <Icons.ArrowUp className="size-4.5" />
-      </Button>
+      {isScrolled ? toTop("sm:hidden") : null}
       <Button
         aria-label="Zoom out"
         disabled={!zoom.canZoomOut}
@@ -53,6 +59,7 @@ export function ZoomBar({ zoom, scroller }: ZoomBarProps) {
         <Icons.Plus className="size-4.5" />
       </Button>
     </div>
+    </>
   );
 }
 
