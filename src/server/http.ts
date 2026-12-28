@@ -90,13 +90,32 @@ export function adminRoute<P = unknown>(handler: Handler<P>) {
   });
 }
 
+const MAX_JSON_BYTES = 1024 * 1024;
+
+/** Stops reading once the limit is reached, whatever the headers claim. */
+async function readText(request: Request): Promise<string> {
+  const decoder = new TextDecoder();
+  let size = 0;
+  let text = "";
+  const body = (request.body ?? []) as unknown as AsyncIterable<Uint8Array>;
+  for await (const chunk of body) {
+    size += chunk.byteLength;
+    if (size > MAX_JSON_BYTES) {
+      throw new HttpError(413, "The request is too large");
+    }
+    text += decoder.decode(chunk, { stream: true });
+  }
+  return text + decoder.decode();
+}
+
 export async function readBody<T>(
   request: Request,
   schema: z.ZodType<T>
 ): Promise<T> {
+  const text = await readText(request);
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(text);
   } catch {
     throw new HttpError(400, "Invalid request");
   }

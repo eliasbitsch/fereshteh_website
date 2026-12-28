@@ -14,8 +14,8 @@ const loginSchema = z.object({
   password: z.string().min(1).max(1024),
 });
 
+/** Per address only: a limit per account would let strangers lock it. */
 const byAddress = createRateLimit(10, 15 * 60);
-const byAccount = createRateLimit(20, 15 * 60);
 
 /** Traefik appends the real address as the last entry. */
 const clientAddress = (request: Request) =>
@@ -24,8 +24,7 @@ const clientAddress = (request: Request) =>
 export const POST = publicRoute(async (request) => {
   const { email, password } = await readBody(request, loginSchema);
   const address = clientAddress(request);
-  const account = email.trim().toLowerCase();
-  const wait = Math.max(byAddress.hit(address), byAccount.hit(account));
+  const wait = byAddress.hit(address);
   if (wait > 0) {
     throw new HttpError(
       429,
@@ -38,7 +37,6 @@ export const POST = publicRoute(async (request) => {
     throw new HttpError(401, "E-mail address or password is not correct");
   }
   byAddress.clear(address);
-  byAccount.clear(account);
   (await cookies()).set(SESSION_COOKIE, createSession(verified), {
     httpOnly: true,
     secure: process.env.INSECURE_COOKIES !== "1",

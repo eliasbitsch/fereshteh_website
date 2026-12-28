@@ -45,6 +45,7 @@ test("home page works without errors and jumps to its sections", async ({
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const nav = page.getByRole("navigation", { name: "Sections" }).first();

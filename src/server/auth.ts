@@ -60,9 +60,23 @@ const isUsableHash = (hash: string | undefined): hash is string =>
   Boolean(hash?.startsWith("$argon2id$"));
 
 let decoy: Promise<string> | undefined;
+let lastCheck: Promise<unknown> = Promise.resolve();
+
+/**
+ * One check at a time: each takes 64 MB, and many at once would starve the
+ * website.
+ */
+export function verifyLogin(
+  email: string,
+  password: string
+): Promise<string | null> {
+  const check = lastCheck.then(() => checkPassword(email, password));
+  lastCheck = check.catch(() => undefined);
+  return check;
+}
 
 /** Returns the account's e-mail address, or null. Unknown accounts take as long. */
-export async function verifyLogin(
+async function checkPassword(
   email: string,
   password: string
 ): Promise<string | null> {
@@ -90,7 +104,11 @@ export function createSession(email: string): string {
 }
 
 export function validateSession(token: string | undefined): Session | null {
-  return token ? (readSessions()[digest(token)] ?? null) : null;
+  const session = token ? readSessions()[digest(token)] : undefined;
+  // A removed account loses access at once, not when its session ends.
+  const isKnown = (s: Session) =>
+    readAdmins().some((a) => sameEmail(a.email, s.email));
+  return session && isKnown(session) ? session : null;
 }
 
 export function destroySession(token: string | undefined): void {

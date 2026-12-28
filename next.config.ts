@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { siteConfig } from "./src/config/site";
 
 /** Folders that are mounted into the container and change while it runs. */
 const UPLOADS = [
@@ -9,7 +10,26 @@ const UPLOADS = [
   "documents",
 ];
 
+/** Inline scripts are needed: Next.js starts the page with them. */
+const policy = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' ${siteConfig.analytics}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  `connect-src 'self' ${siteConfig.analytics}`,
+  `frame-src ${siteConfig.analytics}`,
+  "frame-ancestors 'self'",
+  "form-action 'self'",
+  "base-uri 'self'",
+  "object-src 'none'",
+].join("; ");
+
 const securityHeaders = [
+  // The development server needs more rights (eval, web sockets).
+  ...(process.env.NODE_ENV === "production"
+    ? [{ key: "Content-Security-Policy", value: policy }]
+    : []),
+  { key: "Strict-Transport-Security", value: "max-age=31536000" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
