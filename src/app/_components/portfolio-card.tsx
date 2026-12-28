@@ -20,6 +20,7 @@ export function PortfolioCard({
     <Link
       className="group relative flex flex-col overflow-hidden rounded-lg border bg-card transition-all hover:border-fg/20 hover:shadow-lg sm:rounded-xl"
       href={`/projects/${encodeURIComponent(slug)}`}
+      onClick={() => umami?.track("project-click", { title, slug })}
     >
       <div className="relative aspect-[16/9] w-full overflow-hidden bg-muted">
         {thumbnailPath ? (

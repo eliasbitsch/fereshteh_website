@@ -40,18 +40,46 @@ def render_strip(pdf_path, dpi, page_num, y_px, h_px, w_pt):
     import subprocess, tempfile
     with tempfile.TemporaryDirectory() as tmpdir:
         prefix = os.path.join(tmpdir, "strip")
+        w_px = int(w_pt / 72 * dpi)
         cmd = [
             "pdftoppm", "-r", str(dpi),
             "-f", str(page_num), "-l", str(page_num),
             "-x", "0", "-y", str(y_px),
-            "-W", str(int(w_pt / 72 * dpi)), "-H", str(h_px),
+            "-W", str(w_px), "-H", str(h_px),
             "-png", "-singlefile", pdf_path, prefix,
         ]
         result = subprocess.run(cmd, capture_output=True)
-        if result.returncode != 0:
-            raise RuntimeError(f"pdftoppm failed: {result.stderr.decode()}")
-        img = Image.open(prefix + ".png")
+        out_file = prefix + ".png"
+        if os.path.exists(out_file):
+            if result.returncode != 0:
+                print(f"    pdftoppm warnings (non-fatal): {result.stderr.decode()[:200]}")
+            img = Image.open(out_file)
+            img.load()
+            return img
+        # Fallback: render larger region and crop with Pillow
+        print(f"    pdftoppm crop failed, trying fallback (larger region)...")
+        # Render a 10000px tall region centered on the target strip
+        margin = 4000
+        fallback_y = max(0, y_px - margin)
+        fallback_h = h_px + 2 * margin
+        prefix2 = os.path.join(tmpdir, "fallback")
+        cmd2 = [
+            "pdftoppm", "-r", str(dpi),
+            "-f", str(page_num), "-l", str(page_num),
+            "-x", "0", "-y", str(fallback_y),
+            "-W", str(w_px), "-H", str(fallback_h),
+            "-png", "-singlefile", pdf_path, prefix2,
+        ]
+        result2 = subprocess.run(cmd2, capture_output=True)
+        out_file2 = prefix2 + ".png"
+        if not os.path.exists(out_file2):
+            raise RuntimeError(f"pdftoppm strip failed (both attempts): {result.stderr.decode()}")
+        img = Image.open(out_file2)
         img.load()
+        # Crop to the target strip within the larger render
+        crop_top = y_px - fallback_y
+        crop_bottom = min(crop_top + h_px, img.height)
+        img = img.crop((0, crop_top, img.width, crop_bottom))
         return img
 
 
@@ -107,9 +135,15 @@ def main():
                 f = executor.submit(render_strip, pdf_path, dpi, page_num, y, h, w_pt)
                 futures[f] = (i, num_strips, out)
 
+            failed = []
             for f in as_completed(futures):
                 i, total, out = futures[f]
-                img = f.result()
+                try:
+                    img = f.result()
+                except Exception as e:
+                    print(f"    Strip {i+1}/{total} FAILED: {e}")
+                    failed.append(i + 1)
+                    continue
                 if img.width != MAX_WIDTH:
                     ratio = MAX_WIDTH / img.width
                     img = img.resize((MAX_WIDTH, round(img.height * ratio)), Image.LANCZOS)
@@ -119,6 +153,8 @@ def main():
                 kb = os.path.getsize(out) / 1024
                 print(f"    Strip {i+1}/{total} → {img.width}x{img.height} → {kb:.0f}KB")
                 del img
+            if failed:
+                print(f"  WARNING: {len(failed)} strip(s) failed on page {page_num}: {failed}")
 
     print(f"\nDone! {tile_counter} tile(s) in {output_dir}/")
     print(f"Copy to server: scp {output_dir}/{base_name}-page-*.webp server:~/git/fereshteh_website/public/projects-jpg/")

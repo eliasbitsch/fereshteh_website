@@ -12,6 +12,8 @@ export function SiteFooter() {
           <TooltipRoot delay={300} key={link.href}>
             <LinkButton
               aria-label={link.label}
+              data-umami-event="social-click"
+              data-umami-event-label={link.label}
               href={link.href}
               rel="noopener noreferrer"
               size="icon"

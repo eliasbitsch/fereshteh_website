@@ -63,6 +63,7 @@ export function HeroSection({
             <LinkButton
               className="group rounded-full text-sm"
               href={withBasePath("/documents/cv_Fereshteh_Hosseini.pdf")}
+              onClick={() => umami?.track("resume-download")}
               rel="noopener noreferrer"
               target="_blank"
             >

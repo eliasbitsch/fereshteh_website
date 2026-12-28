@@ -2745,21 +2745,11 @@ export default function AdminPage() {
                 Open full dashboard ↗
               </a>
             </div>
-            {process.env.NEXT_PUBLIC_UMAMI_SHARE_URL ? (
-              <iframe
-                className="h-[calc(100vh-12rem)] w-full rounded-lg border"
-                src={process.env.NEXT_PUBLIC_UMAMI_SHARE_URL}
-                title="Analytics Dashboard"
-              />
-            ) : (
-              <div className="rounded-lg border p-8 text-center text-muted-fg">
-                <p>Analytics not configured yet.</p>
-                <p className="mt-2 text-sm">
-                  Set NEXT_PUBLIC_UMAMI_SHARE_URL in your environment to embed
-                  the dashboard here.
-                </p>
-              </div>
-            )}
+            <iframe
+              className="h-[calc(100vh-12rem)] w-full rounded-lg border"
+              src="https://analytics.fereshteh-hosseini.com/share/BvI6zNcqX7EydYrD/fereshteh-hosseini.com"
+              title="Analytics Dashboard"
+            />
           </div>
         )}
     </div>

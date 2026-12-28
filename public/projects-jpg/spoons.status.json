@@ -1,0 +1,1 @@
+{"status": "error", "currentPage": 0, "totalPages": 0, "error": "pdftoppm failed for page 1: I/O Error: Couldn't open file '/app/public/projects/SPOONS.pdf': No such file or directory.\n"}

@@ -17,6 +17,54 @@ interface PortfolioViewerProps {
   item: PortfolioItem;
 }
 
+function PreloadTile({
+  src,
+  alt,
+  className,
+  eager,
+  isLast,
+}: {
+  src: string;
+  alt: string;
+  className: string;
+  eager: boolean;
+  isLast: boolean;
+}) {
+  const ref = useRef<HTMLImageElement>(null);
+  const [shouldLoad, setShouldLoad] = useState(eager);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    if (eager || shouldLoad) return;
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setShouldLoad(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "5000px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [eager, shouldLoad]);
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      ref={ref}
+      alt={alt}
+      className={className}
+      draggable={false}
+      src={shouldLoad ? src : undefined}
+      onLoad={() => setLoaded(true)}
+      style={!loaded && !isLast ? { aspectRatio: "3 / 2" } : undefined}
+    />
+  );
+}
+
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 3;
 const ZOOM_STEP = 0.25;
@@ -62,6 +110,7 @@ export function PortfolioViewer({ item }: PortfolioViewerProps) {
   };
 
   const handleDownload = () => {
+    umami?.track("pdf-download", { title: item.title });
     const link = document.createElement("a");
     link.href = item.pdfPath;
     link.download = `${item.title}.pdf`;
@@ -322,10 +371,9 @@ export function PortfolioViewer({ item }: PortfolioViewerProps) {
               }}
             >
               {hasImages ? (
-                // Show pre-rendered images — instant loading
+                // Show pre-rendered images with preloading ahead of viewport
                 (item.imagePaths).map((src, index, arr) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <PreloadTile
                     key={src}
                     alt={
                       arr.length > 1
@@ -335,8 +383,8 @@ export function PortfolioViewer({ item }: PortfolioViewerProps) {
                     className={`block h-auto w-full select-none will-change-transform ${
                       index === 0 ? "rounded-t-lg" : "-mt-px"
                     } ${index === arr.length - 1 ? "rounded-b-lg" : ""}`}
-                    draggable={false}
-                    loading="eager"
+                    eager={index < 3}
+                    isLast={index === arr.length - 1}
                     src={src}
                   />
                 ))

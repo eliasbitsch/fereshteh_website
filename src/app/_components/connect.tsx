@@ -13,6 +13,8 @@ export function Connect() {
         {socialLinks.map((link) => (
           <Link
             className="flex items-center gap-3 text-muted-fg transition-colors hover:text-fg"
+            data-umami-event="social-click"
+            data-umami-event-label={link.label}
             href={link.href}
             key={link.href}
           >
