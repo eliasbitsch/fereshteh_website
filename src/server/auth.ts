@@ -13,6 +13,11 @@ interface Admin {
   createdAt: string;
   email: string;
   passwordHash: string;
+  /**
+   * Set when passwordHash is argon2id over the SHA-256 value of the previous
+   * version. Disappears with the first sign-in, see checkPassword.
+   */
+  passwordScheme?: "sha256-argon2id";
   /** SHA-256 of the one-time link token, never the token itself. */
   resetToken: string | null;
   resetTokenExpiry: string | null;
@@ -52,9 +57,9 @@ function readSessions(): Record<string, Session> {
 // -- Passwords ----------------------------------------------------------------
 
 /**
- * Old accounts hold unsalted SHA-256 values that were public in the repository.
- * They are never accepted and never upgraded: these accounts need a new
- * password through a one-time link (scripts/admin-link.ts).
+ * Plain SHA-256 values of the previous version are never accepted: they were
+ * public in the repository. Such an account needs a one-time link
+ * (scripts/admin-link.ts), or its value wrapped in argon2id (passwordScheme).
  */
 const isUsableHash = (hash: string | undefined): hash is string =>
   Boolean(hash?.startsWith("$argon2id$"));
@@ -82,12 +87,31 @@ async function checkPassword(
 ): Promise<string | null> {
   const admin = readAdmins().find((a) => sameEmail(a.email, email));
   if (admin && isUsableHash(admin.passwordHash)) {
-    const ok = await Bun.password.verify(password, admin.passwordHash);
-    return ok ? admin.email : null;
+    const isWrapped = admin.passwordScheme === "sha256-argon2id";
+    const input = isWrapped ? digest(password) : password;
+    if (!(await Bun.password.verify(input, admin.passwordHash))) {
+      return null;
+    }
+    if (isWrapped) {
+      await unwrap(admin, password);
+    }
+    return admin.email;
   }
   decoy ??= Bun.password.hash(newToken(), "argon2id");
   await Bun.password.verify(password, await decoy);
   return null;
+}
+
+/** Same password, stored the current way from now on. */
+async function unwrap(checked: Admin, password: string): Promise<void> {
+  const passwordHash = await Bun.password.hash(password, "argon2id");
+  const admins = readAdmins(); // read again: hashing takes a moment
+  const admin = admins.find((a) => a.passwordHash === checked.passwordHash);
+  if (admin) {
+    admin.passwordHash = passwordHash;
+    admin.passwordScheme = undefined;
+    saveAdmins(admins);
+  }
 }
 
 // -- Sessions -----------------------------------------------------------------
@@ -178,6 +202,7 @@ export async function setPasswordWithToken(
     return null;
   }
   admin.passwordHash = passwordHash;
+  admin.passwordScheme = undefined;
   admin.resetToken = null;
   admin.resetTokenExpiry = null;
   saveAdmins(admins);

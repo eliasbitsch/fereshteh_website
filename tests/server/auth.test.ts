@@ -45,6 +45,27 @@ describe("accounts and sessions", () => {
     expect(box.json(ADMINS).admins[0]).toEqual(admin);
   });
 
+  it("keeps the password of a wrapped old account and renews its hash", async () => {
+    const old = sha256("Kurz 1ä");
+    const passwordHash = await Bun.password.hash(old, "argon2id");
+    const admin = { email: EMAIL, passwordHash };
+    box.write(ADMINS, {
+      admins: [{ ...admin, passwordScheme: "sha256-argon2id" }],
+    });
+    const { verifyLogin } = await load();
+    const stored = () => box.json(ADMINS).admins[0];
+    for (const wrong of ["kurz 1ä", "Kurz 1ä ", old, passwordHash, ""]) {
+      expect(await verifyLogin(EMAIL, wrong)).toBeNull();
+    }
+    expect(stored().passwordHash).toBe(passwordHash);
+
+    expect(await verifyLogin(EMAIL, "Kurz 1ä")).toBe(EMAIL);
+    expect(stored().passwordHash).not.toBe(passwordHash);
+    expect(stored().passwordScheme).toBeUndefined();
+    expect(await verifyLogin(EMAIL, "Kurz 1ä")).toBe(EMAIL);
+    expect(await verifyLogin(EMAIL, old)).toBeNull();
+  });
+
   it("does not store tokens or passwords in plain text", async () => {
     const { auth, token } = await createAccount();
     const session = auth.createSession(EMAIL);
