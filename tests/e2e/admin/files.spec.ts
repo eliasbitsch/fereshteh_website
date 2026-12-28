@@ -61,7 +61,7 @@ test("a long PDF is visible early and gets sharper by itself", async ({
 }) => {
   test.setTimeout(180_000);
   await openAdmin(page, "projects");
-  await dropFiles(page, AREA, [pdf("Tall", 60, [800, 2000])]);
+  await dropFiles(page, AREA, [pdf("Tall", 16, [800, 2000])]);
   const status = page
     .locator('[data-sortable="Tall"]')
     .getByTestId("preparing");

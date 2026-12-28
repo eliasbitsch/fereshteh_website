@@ -37,6 +37,7 @@ export function SignInForm({ onSignedIn }: { onSignedIn: () => void }) {
             autoComplete="username"
             autoFocus
             className={inputStyles}
+            data-autofocus
             name="email"
             required
             spellCheck={false}

@@ -22,7 +22,7 @@ export function ConfirmDialog({
     <Modal
       footer={(close) => (
         <>
-          <Button autoFocus onClick={close} variant="ghost">
+          <Button data-autofocus onClick={close} variant="ghost">
             Cancel
           </Button>
           <Button

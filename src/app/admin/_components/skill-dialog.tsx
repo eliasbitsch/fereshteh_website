@@ -131,8 +131,8 @@ export function SkillDialog({ skill, onSave, onClosed }: SkillDialogProps) {
             {(control) => (
               <input
                 {...control}
-                autoFocus
                 className={inputStyles}
+                data-autofocus
                 onChange={(e) => setName(e.target.value)}
                 value={draft.name}
               />

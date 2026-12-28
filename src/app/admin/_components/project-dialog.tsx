@@ -84,8 +84,8 @@ export function ProjectDialog({ project, onClosed }: ProjectDialogProps) {
           {(control) => (
             <input
               {...control}
-              autoFocus
               className={inputStyles}
+              data-autofocus
               maxLength={150}
               onChange={(e) => setTitle(e.target.value)}
               value={title}

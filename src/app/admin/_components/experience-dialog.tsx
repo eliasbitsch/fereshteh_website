@@ -125,8 +125,8 @@ export function ExperienceDialog({
           {(control) => (
             <input
               {...control}
-              autoFocus
               className={inputStyles}
+              data-autofocus
               onChange={(e) => set({ title: e.target.value })}
               value={draft.title}
             />

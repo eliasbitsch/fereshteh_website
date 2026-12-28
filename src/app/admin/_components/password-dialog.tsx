@@ -71,7 +71,7 @@ export function PasswordDialog({ onClosed }: { onClosed: () => void }) {
             <PasswordInput
               {...control}
               autoComplete="current-password"
-              autoFocus
+              data-autofocus
               name="current"
               required
             />

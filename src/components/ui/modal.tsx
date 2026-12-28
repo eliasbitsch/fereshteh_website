@@ -42,6 +42,8 @@ export function Modal({
     const element = dialog.current;
     if (element && !element.open) {
       element.showModal();
+      // React's autoFocus comes too early, the window is still closed then.
+      element.querySelector<HTMLElement>("[data-autofocus]")?.focus();
     }
   }, []);
 
