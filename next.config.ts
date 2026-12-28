@@ -1,81 +1,58 @@
-import "~/config/env";
-
-import { createMDX } from "fumadocs-mdx/next";
 import type { NextConfig } from "next";
 
-const withMDX = createMDX();
+/** Folders that are mounted into the container and change while it runs. */
+const UPLOADS = [
+  "projects-jpg",
+  "projects-thumbnails",
+  "thumbnails",
+  "profile-picture",
+  "documents",
+];
 
-// Use STATIC_EXPORT=true for GitHub Pages deployment
-// Use default (no env var) for self-hosted Node.js with CMS
-const isStaticExport = process.env.STATIC_EXPORT === "true";
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=()",
+  },
+];
 
 const config: NextConfig = {
-  // Static export for GitHub Pages, standalone for Docker
-  ...(isStaticExport ? { output: "export" } : { output: "standalone" }),
-  basePath: isStaticExport ? "/fereshteh_website" : "",
-  assetPrefix: isStaticExport ? "/fereshteh_website" : "",
-  reactStrictMode: true,
-  typescript: {
-    ignoreBuildErrors: true,
+  output: "standalone",
+  outputFileTracingRoot: import.meta.dirname,
+  // Content is mounted at runtime and must never end up in the image.
+  outputFileTracingExcludes: {
+    "/*": ["public/**", "src/content/**", "tests/**", ".git/**"],
   },
+  poweredByHeader: false,
   devIndicators: false,
   images: {
-    // Only unoptimize for static export (GitHub Pages)
-    // Docker deployment will have full optimization
-    unoptimized: isStaticExport,
     formats: ["image/avif", "image/webp"],
-    remotePatterns: [
-      {
-        hostname: "github.com",
-      },
+    qualities: [75, 85],
+    localPatterns: [
+      { pathname: "/projects-thumbnails/**" },
+      { pathname: "/thumbnails/**" },
+      { pathname: "/profile-picture/**" },
     ],
   },
-  // Add compression for production
-  compress: true,
-  // Configure experimental features for file uploads
-  experimental: {
-    // Increase body size limit for API routes (20MB)
-    serverActions: {
-      bodySizeLimit: "20mb",
+  rewrites: async () => [
+    // Only files (with an extension): /projects/<title> is a page.
+    {
+      source: "/projects/:file(.*\\.[pP][dD][fF])",
+      destination: "/uploads/projects/:file",
     },
-    // Optimize memory usage for low-resource VPS (1 CPU, 2GB RAM)
-    workerThreads: false,
-    cpus: 1,
-  },
-  // Rewrite asset paths to the file-serving API route
-  async rewrites() {
-    return [
-      { source: "/projects/:path(.*\\..*)", destination: "/uploads/projects/:path" },
-      { source: "/projects-jpg/:path*", destination: "/uploads/projects-jpg/:path*" },
-      { source: "/projects-thumbnails/:path*", destination: "/uploads/projects-thumbnails/:path*" },
-      { source: "/portfolio-images/:path*", destination: "/uploads/portfolio-images/:path*" },
-      { source: "/profile-picture/:path*", destination: "/uploads/profile-picture/:path*" },
-      { source: "/documents/:path*", destination: "/uploads/documents/:path*" },
-    ];
-  },
-  // Optimize headers for caching
-  async headers() {
-    return [
-      {
-        source: "/:all*(svg|jpg|jpeg|png|gif|webp|avif)",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
-          },
-        ],
-      },
-      {
-        source: "/fonts/:path*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
-          },
-        ],
-      },
-    ];
-  },
+    {
+      source: "/icons/:file(skill-.*)",
+      destination: "/uploads/documents/icons/:file",
+    },
+    ...UPLOADS.map((folder) => ({
+      source: `/${folder}/:path*`,
+      destination: `/uploads/${folder}/:path*`,
+    })),
+  ],
+  headers: async () => [{ source: "/:path*", headers: securityHeaders }],
 };
 
-export default withMDX(config);
+export default config;

@@ -47,6 +47,7 @@ PREVIEW_MAX_HEIGHT = 16000  # WebP allows 16383
 MICRO_WIDTH = 24
 MICRO_MAX_HEIGHT = 1200
 MAX_WORKERS = 4
+WORKER_MEMORY = 900 * 2**20
 
 Image.MAX_IMAGE_PIXELS = None
 
@@ -65,6 +66,18 @@ def available_cpus():
     except (OSError, ValueError):
         pass
     return count
+
+
+def worker_count(bands):
+    """As many as CPUs and memory allow; 1 GB stays free for the website."""
+    count = min(MAX_WORKERS, available_cpus(), bands)
+    try:
+        limit = open("/sys/fs/cgroup/memory.max", encoding="ascii").read().strip()
+        if limit != "max":
+            count = min(count, (int(limit) - 2**30) // WORKER_MEMORY)
+    except (OSError, ValueError):
+        pass
+    return max(1, count)
 
 
 def file_hash(path):
@@ -91,12 +104,13 @@ def stack_pages(document):
 
 # -- Workers ------------------------------------------------------------------
 
-_document = None
-_page_cache = {}
+_pdf_path = None
 
 
-def open_document(pdf_path):
-    global _document
+def start_worker(pdf_path):
+    global _pdf_path
+    _pdf_path = pdf_path
+    os.nice(10)  # the website comes first
     # An orphaned worker (parent killed) must not keep running.
     parent = os.getppid()
 
@@ -107,17 +121,9 @@ def open_document(pdf_path):
                 os._exit(1)
 
     threading.Thread(target=watch, daemon=True).start()
-    _document = pdfium.PdfDocument(pdf_path)
 
 
-def get_page(index):
-    if index not in _page_cache:
-        _page_cache.clear()  # one page at a time keeps memory flat
-        _page_cache[index] = _document[index]
-    return _page_cache[index]
-
-
-def render_band(pages, y, height, level):
+def render_band(document, pages, y, height, level):
     """Renders the sheet region y..y+height (pixels at this level), full width."""
     factor = level // SHEET_WIDTH
     band = Image.new("RGB", (level, height), "white")
@@ -126,7 +132,7 @@ def render_band(pages, y, height, level):
         start, end = max(y, page_top), min(y + height, page_top + page_height)
         if start >= end:
             continue
-        page = get_page(index)
+        page = document[index]
         width_pt, height_pt = page.get_size()
         scale = level / width_pt
         crop = (
@@ -141,6 +147,7 @@ def render_band(pages, y, height, level):
             part = fit(part, level, end - start)
         band.paste(part, (0, start - y))
         bitmap.close()
+        page.close()
     return band
 
 
@@ -163,20 +170,15 @@ def convert_band(pages, sheet_height, band, out_dir, preview_width):
     factor = largest // LEVELS[0]
     y = band * TILE_HEIGHT * factor
     full = sheet_height * factor
-    strips = []
     # Overlap has to exist at every level, so read a little further down.
+    # One call per band: every call decodes the artwork again (3-4 s for big PDFs).
     end = min(y + (TILE_HEIGHT + OVERLAP) * factor, full)
-    cursor = y
-    while cursor < end:
-        height = min(TILE_HEIGHT, end - cursor)
-        strips.append(render_band(pages, cursor, height, largest))
-        cursor += height
-    image = Image.new("RGB", (largest, end - y), "white")
-    offset = 0
-    for strip in strips:
-        image.paste(strip, (0, offset))
-        offset += strip.height
-    strips.clear()
+    # Opened per band: PDFium keeps every decoded picture until the file closes.
+    document = pdfium.PdfDocument(_pdf_path)
+    try:
+        image = render_band(document, pages, y, end - y, largest)
+    finally:
+        document.close()
 
     count = 0
     for level in reversed(LEVELS):
@@ -252,8 +254,8 @@ def convert(pdf_path, output_dir, base_name):
         emit(done=0, total=bands)
 
         with ProcessPoolExecutor(
-            max_workers=min(MAX_WORKERS, available_cpus(), bands),
-            initializer=open_document,
+            max_workers=worker_count(bands),
+            initializer=start_worker,
             initargs=(pdf_path,),
         ) as pool:
             jobs = [

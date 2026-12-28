@@ -1,11 +1,7 @@
 @import "tailwindcss";
-@import "tailwindcss-animated";
-@import "tw-animate-css";
-@import "./typography.css";
-
-@plugin "tailwindcss-react-aria-components";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant landscape-phone (@media (max-height: 500px));
 
 @theme inline {
   --breakpoint-xs: 480px;
@@ -23,10 +19,6 @@
   --color-secondary-fg: oklch(var(--secondary-fg));
 
   --color-success: oklch(var(--success));
-  --color-success-fg: oklch(var(--success-fg));
-
-  --color-warning: oklch(var(--warning));
-  --color-warning-fg: oklch(var(--warning-fg));
 
   --color-danger: oklch(var(--danger));
   --color-danger-fg: oklch(var(--danger-fg));
@@ -54,80 +46,34 @@
     var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     "Liberation Mono", "Courier New", monospace;
 
-  --animate-spotlight: spotlight 2s ease 0.75s 1 forwards;
-  --animate-flip: flip 6s infinite steps(2, end);
-  --animate-rotate: rotate 3s linear infinite both;
-  --animate-marquee: marquee var(--duration, 20s) linear infinite;
-  --animate-scroll-down: scroll-down 1.5s ease-in-out infinite;
-  --animate-arrow-down-1: arrow-down 1.5s ease-in-out infinite;
-  --animate-arrow-down-2: arrow-down 1.5s ease-in-out 0.2s infinite;
-  --animate-arrow-down-3: arrow-down 1.5s ease-in-out 0.4s infinite;
 
-  @keyframes spotlight {
-    0% {
-      opacity: 0;
-      transform: translate(-72%, -62%) scale(0.5);
-    }
-    100% {
-      opacity: 1;
-      transform: translate(-50%, -40%) scale(1);
-    }
-  }
-  @keyframes flip {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  @keyframes rotate {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  @keyframes marquee {
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --animate-flip: spin 6s infinite steps(2, end);
+  --animate-rotate: turn 3s linear infinite both;
+  --animate-scroll-down: scroll-down 1.8s ease-in-out infinite;
+
+  @keyframes turn {
     from {
-      transform: translateX(0);
+      transform: rotate(-90deg);
     }
     to {
-      transform: translateX(calc(-100% - var(--gap, 1rem)));
+      transform: rotate(270deg);
     }
   }
   @keyframes scroll-down {
     0% {
       opacity: 0;
-      transform: translateY(-100%);
+      transform: translateY(-60%);
     }
     50% {
       opacity: 1;
-      transform: translateY(50%);
+      transform: translateY(60%);
     }
     100% {
       opacity: 0;
-      transform: translateY(150%);
-    }
-  }
-  @keyframes arrow-down {
-    0% {
-      opacity: 0;
-      transform: translateY(-8px);
-    }
-    50% {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    100% {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-  }
-  @keyframes indeterminate {
-    0% {
-      transform: translateX(-100%);
-    }
-    50% {
-      transform: translateX(300%);
-    }
-    100% {
-      transform: translateX(-100%);
+      transform: translateY(180%);
     }
   }
 }
@@ -144,16 +90,6 @@
   }
   @media (width >= 1400px) {
     max-width: 1400px;
-  }
-}
-
-@layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentColor);
   }
 }
 
@@ -181,13 +117,6 @@
     --accent-fg: 0.25 0.01 262.25;
 
     --success: 0.63 0.17 149.21;
-    --success-fg: 0.83 0.13 0.97;
-
-    --info: 0.76 0.19 0.67;
-    --info-fg: 1 0 0.75;
-
-    --warning: 0.5 1 100;
-    --warning-fg: 0.4 0.18 0.3;
 
     --danger: 0.57 0.22 27.16;
     --danger-fg: 0.98 0 0;
@@ -196,6 +125,7 @@
     --input: 0.89 0.01 262.25;
     --ring: var(--primary);
 
+    --viewer: 0.97 0.004 262.25;
     --radius: 0.5rem;
   }
 
@@ -222,15 +152,9 @@
     --accent-fg: 0.98 0 0;
 
     --success: 0.63 0.17 149.21;
-    --success-fg: 0.83 0.13 0.97;
 
-    --info: 0.76 0.19 0.67;
-    --info-fg: 1 0 0.75;
-
-    --warning: 76 0.4 70;
-    --warning-fg: 0.4 0.18 0.3;
-
-    --danger: 0.33 0.15 27.16;
+    --danger: 0.62 0.21 27.16;
+    --viewer: 0.13 0.008 262.25;
     --danger-fg: 0.98 0 0;
 
     --border: 0.23 0.01 262.25;
@@ -243,26 +167,384 @@
   }
 
   html {
-    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-color: oklch(var(--fg) / 0.3) transparent;
+    scrollbar-width: thin;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   body {
-    @apply bg-bg text-fg font-sans antialiased;
-    font-feature-settings:
-      "rlig" 1,
-      "calt" 1;
+    @apply bg-bg font-sans text-fg antialiased;
+    overflow-x: clip;
+  }
+}
+
+@layer components {
+  .nav-link {
+    @apply flex h-10 items-center rounded-full px-3 text-fg/65 outline-hidden transition-colors hover:text-fg focus-visible:ring-2 focus-visible:ring-primary aria-[current]:text-fg;
   }
 
-  ::-webkit-scrollbar {
-    @apply size-1;
+  .hero-light {
+    clip-path: polygon(
+      73.6% 51.7%,
+      91.7% 11.8%,
+      100% 46.4%,
+      97.4% 82.2%,
+      92.5% 84.9%,
+      75.7% 64%,
+      55.3% 47.5%,
+      46.5% 49.4%,
+      45% 62.9%,
+      50.3% 87.2%,
+      21.3% 64.1%,
+      0.1% 100%,
+      5.4% 51.1%,
+      21.4% 63.9%,
+      58.9% 0.2%,
+      73.6% 51.7%
+    );
   }
 
-  ::-webkit-scrollbar-thumb {
-    @apply bg-fg/40 rounded-lg transition-colors;
+  .globe {
+    mask-image: radial-gradient(circle at 50% 50%, #000 60%, transparent 70%);
   }
 
-  ::-webkit-scrollbar-thumb:hover,
-  ::-webkit-scrollbar-thumb:active {
-    @apply bg-fg/60;
+  /* -- Entrances ----------------------------------------------------------- */
+
+  .appear {
+    animation: appear 500ms var(--ease-out-strong) backwards;
+  }
+  .appear:nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .appear:nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .appear:nth-child(4) {
+    animation-delay: 180ms;
+  }
+  .appear:nth-child(5) {
+    animation-delay: 240ms;
+  }
+
+  /* Browsers without scroll timelines show everything right away. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .reveal {
+        animation: appear linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 140px;
+      }
+      .scroll-hint {
+        animation: fade-away linear both;
+        animation-timeline: scroll();
+        animation-range: 0 160px;
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .appear {
+      animation-name: fade-in;
+      animation-duration: 200ms;
+    }
+  }
+
+  /* -- Project cards ------------------------------------------------------- */
+
+  .project-card {
+    transition:
+      border-color 200ms ease,
+      box-shadow 200ms ease,
+      transform 150ms ease-out;
+  }
+  .project-cover {
+    transition: transform 400ms var(--ease-out-strong);
+  }
+  .project-card:active {
+    transform: scale(0.985);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .project-card:hover {
+      border-color: oklch(var(--fg) / 0.2);
+      box-shadow:
+        0 2px 4px oklch(0.2 0.03 262 / 0.08),
+        0 12px 28px oklch(0.2 0.03 262 / 0.1);
+    }
+    .project-card:hover .project-cover {
+      transform: scale(1.03);
+    }
+  }
+
+  /* -- Skills row ---------------------------------------------------------- */
+
+  .marquee {
+    --gap: 1.75rem;
+    display: flex;
+    gap: var(--gap);
+    overflow: hidden;
+    /* Room for the focus ring of the links. */
+    padding-block: 1rem;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 12%,
+      #000 88%,
+      transparent
+    );
+  }
+  .marquee-row {
+    display: flex;
+    flex-shrink: 0;
+    gap: var(--gap);
+    align-items: center;
+    animation: marquee 32s linear infinite;
+  }
+  .marquee:is(:hover, :focus-within) .marquee-row {
+    animation-play-state: paused;
+  }
+  .marquee:focus-within {
+    overflow-x: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee {
+      mask-image: none;
+    }
+    .marquee-row {
+      flex-wrap: wrap;
+      flex-shrink: 1;
+      animation: none;
+    }
+    .marquee-copy {
+      display: none;
+    }
+  }
+
+  /* -- Layers above the page ------------------------------------------------ */
+
+  .tooltip {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  .tooltip[data-open] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 150ms ease-out,
+      transform 150ms ease-out;
+  }
+
+  .menu {
+    position: absolute;
+    inset: calc(100% + 0.5rem) 0 auto auto;
+    margin: 0;
+    width: 10rem;
+    padding: 0.25rem;
+    border: 1px solid oklch(var(--border));
+    border-radius: 0.625rem;
+    background: oklch(var(--popover));
+    color: oklch(var(--popover-fg));
+    box-shadow:
+      0 2px 4px oklch(0.2 0.03 262 / 0.08),
+      0 12px 32px oklch(0.2 0.03 262 / 0.12);
+    transform-origin: top right;
+    opacity: 0;
+    transform: scale(0.96);
+    transition:
+      opacity 150ms ease-out,
+      transform 150ms var(--ease-out-strong),
+      display 150ms allow-discrete,
+      overlay 150ms allow-discrete;
+  }
+  .menu:popover-open {
+    opacity: 1;
+    transform: none;
+  }
+
+  dialog::backdrop {
+    background: oklch(0.16 0.01 262 / 0);
+    transition:
+      background-color 250ms ease-out,
+      display 250ms allow-discrete,
+      overlay 250ms allow-discrete;
+  }
+  dialog[open]::backdrop {
+    background: oklch(0.16 0.01 262 / 0.45);
+  }
+
+  .drawer {
+    inset: 0 0 0 auto;
+    margin: 0;
+    width: min(20rem, 80vw);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    transform: translateX(100%);
+    transition:
+      transform 300ms var(--ease-drawer),
+      display 300ms allow-discrete,
+      overlay 300ms allow-discrete;
+  }
+  .drawer[open] {
+    transform: none;
+  }
+
+  .modal {
+    margin: auto;
+    width: min(100vw - 2rem, var(--modal-width, 36rem));
+    max-width: none;
+    max-height: min(100dvh - 2rem, 56rem);
+    padding: 0;
+    border: 1px solid oklch(var(--border));
+    border-radius: 0.875rem;
+    background: oklch(var(--popover));
+    color: oklch(var(--popover-fg));
+    box-shadow:
+      0 4px 8px oklch(0.2 0.03 262 / 0.1),
+      0 16px 48px oklch(0.2 0.03 262 / 0.16);
+    opacity: 0;
+    transform: scale(0.97);
+    transition:
+      opacity 200ms ease-out,
+      transform 200ms var(--ease-out-strong),
+      display 200ms allow-discrete,
+      overlay 200ms allow-discrete;
+  }
+  .modal[open] {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .drawer,
+    .modal,
+    .menu,
+    .tooltip {
+      transform: none;
+      transition-duration: 1ms;
+    }
+  }
+
+  /* -- Project viewer ------------------------------------------------------- */
+
+  .viewer-scroll {
+    --gutter: 0px;
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    /* One finger scrolls, two fingers are handled by the viewer. */
+    touch-action: pan-x pan-y;
+    container-type: inline-size;
+    outline: none;
+    background: oklch(var(--viewer));
+  }
+  .viewer-scroll:focus-visible {
+    box-shadow: inset 0 0 0 2px oklch(var(--primary));
+  }
+  .viewer-scroll[data-pannable] {
+    cursor: grab;
+  }
+  .viewer-scroll[data-dragging] {
+    cursor: grabbing;
+    user-select: none;
+    scroll-behavior: auto;
+  }
+  .sheet-frame {
+    display: grid;
+    justify-content: center;
+    width: max-content;
+    min-width: 100%;
+    padding: var(--gutter);
+  }
+  /* Same rule as fitWidth() in lib/sheet.ts. */
+  .sheet {
+    position: relative;
+    width: calc(
+      min(100cqw - 2 * var(--gutter), max(1000px, 50cqw)) *
+      var(--zoom)
+    );
+    overflow: hidden;
+    background-size: 100% 100%;
+    transform-origin: 0 0;
+    user-select: none;
+  }
+  @container (width >= 640px) {
+    .sheet-frame {
+      --gutter: 24px;
+    }
+    .sheet {
+      border-radius: 0.5rem;
+    }
+  }
+  .sheet-image {
+    position: absolute;
+    max-width: none;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 240ms ease-out;
+  }
+  .sheet-image[data-shown] {
+    opacity: 1;
+  }
+
+  .zoom-bar {
+    @apply flex items-center rounded-lg border bg-bg;
+  }
+  @media (width < 40rem) {
+    .zoom-bar {
+      position: fixed;
+      right: 50%;
+      bottom: calc(0.75rem + env(safe-area-inset-bottom));
+      z-index: 10;
+      transform: translateX(50%);
+      box-shadow:
+        0 2px 4px oklch(0.2 0.03 262 / 0.12),
+        0 8px 24px oklch(0.2 0.03 262 / 0.16);
+    }
+  }
+}
+
+@starting-style {
+  .menu:popover-open {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  dialog[open]::backdrop {
+    background: oklch(0.16 0.01 262 / 0);
+  }
+  .drawer[open] {
+    transform: translateX(100%);
+  }
+  .modal[open] {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-away {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(calc(-100% - var(--gap)));
   }
 }

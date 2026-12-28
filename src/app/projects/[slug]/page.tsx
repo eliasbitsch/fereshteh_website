@@ -1,40 +1,62 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getProjectPdfItems } from "~/lib/projects-pdf";
-import { PortfolioViewer } from "./portfolio-viewer";
+import { preload } from "react-dom";
+import { Analytics } from "~/components/analytics";
+import { projectHref } from "~/lib/projects";
+import { getContent } from "~/server/content";
+import { getProjectImages, getProjects } from "~/server/projects";
+import { ProjectViewer } from "./_viewer/project-viewer";
 
-export const metadata = {
-  title: "Portfolio",
-};
-
-// Always fetch fresh content
 export const dynamic = "force-dynamic";
-// Generate pages dynamically on first request
-export const dynamicParams = true;
 
-export async function generateStaticParams() {
-  const items = getProjectPdfItems();
-
-  return items.map((item) => ({
-    slug: encodeURIComponent(item.title),
-  }));
-}
-
-interface PortfolioPageProps {
-  params: Promise<{
-    slug: string;
-  }>;
-}
-
-export default async function PortfolioPage({ params }: PortfolioPageProps) {
+async function findBySlug({ params }: PageProps<"/projects/[slug]">) {
   const { slug } = await params;
-  const items = getProjectPdfItems();
-  const decodedSlug = decodeURIComponent(slug);
-
-  const item = items.find((i) => i.title === decodedSlug);
-
-  if (!item) {
-    notFound();
+  let title = slug;
+  try {
+    title = decodeURIComponent(slug);
+  } catch {
+    // a lone "%" in the address
   }
+  return getProjects().find((p) => p.title === title) ?? notFound();
+}
 
-  return <PortfolioViewer item={item} />;
+export async function generateMetadata(
+  props: PageProps<"/projects/[slug]">
+): Promise<Metadata> {
+  const project = await findBySlug(props);
+  const description = project.subtitle ?? getContent().site.description;
+  return {
+    title: project.title,
+    description,
+    alternates: { canonical: projectHref(project.title) },
+    openGraph: {
+      title: project.title,
+      description,
+      images: project.coverPath ? [project.coverPath] : undefined,
+    },
+  };
+}
+
+export default async function ProjectPage(props: PageProps<"/projects/[slug]">) {
+  const project = await findBySlug(props);
+  const images = await getProjectImages(project.key);
+  if (images.kind === "pyramid") {
+    // The browser picks the level that fits the screen before any script runs.
+    const { base, manifest } = images;
+    preload(`${base}/preview.webp`, { as: "image", fetchPriority: "high" });
+    preload(`${base}/${manifest.levels[0]}-0-0.webp`, {
+      as: "image",
+      imageSizes: "min(100vw, max(1000px, 50vw))",
+      imageSrcSet: manifest.levels
+        .filter((width) => width <= manifest.tileWidth)
+        .map((width) => `${base}/${width}-0-0.webp ${width}w`)
+        .join(", "),
+    });
+  }
+  return (
+    <>
+      <ProjectViewer images={images} project={project} />
+      <Analytics />
+    </>
+  );
 }

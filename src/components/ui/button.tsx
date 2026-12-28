@@ -1,95 +1,52 @@
-"use client";
+import { cva, cn, type VariantProps } from "~/lib/cva";
 
-import { Button as ButtonPrimitive, Link } from "react-aria-components";
-import { cva, type VariantProps } from "~/lib/cva";
-
-export const ButtonStyles = cva({
-  base: [
-    "inline-flex select-none items-center justify-center whitespace-nowrap rounded-md font-medium text-sm outline-hidden ring-offset-2 ring-offset-bg transition",
-    "focus-visible:ring-1",
-    "disabled:cursor-default disabled:opacity-50",
-    "pressed:scale-95",
+export const buttonStyles = cva(
+  [
+    "inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium text-sm",
+    "transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-out active:scale-[0.97]",
+    "outline-hidden ring-offset-2 ring-offset-bg focus-visible:ring-2 focus-visible:ring-primary",
+    "disabled:cursor-default disabled:opacity-50 disabled:active:scale-100",
   ],
-
-  variants: {
-    variant: {
-      default: [
-        "bg-primary text-primary-fg shadow-sm",
-        "hover:bg-primary/90",
-        "focus-visible:ring-primary",
-      ],
-      success: [
-        "bg-success text-success-fg shadow-xs",
-        "hover:bg-success/90",
-        "focus-visible:ring-success",
-      ],
-      warning: [
-        "bg-warning text-warning-fg shadow-xs",
-        "hover:bg-warning/90",
-        "focus-visible:ring-warning",
-      ],
-      danger: [
-        "bg-danger text-danger-fg shadow-xs",
-        "hover:bg-danger/90",
-        "focus-visible:ring-danger",
-      ],
-      outline: [
-        "border border-input bg-bg shadow-xs",
-        "hover:bg-accent hover:text-accent-fg",
-        "focus-visible:ring-accent",
-      ],
-      secondary: [
-        "bg-secondary text-secondary-fg shadow-xs",
-        "hover:bg-secondary/80",
-        "focus-visible:ring-secondary",
-      ],
-      ghost: [
-        "hover:bg-accent hover:text-accent-fg",
-        "focus-visible:ring-accent",
-      ],
-      link: [
-        "text-primary underline-offset-4",
-        "hover:underline",
-        "focus-visible:ring-ring",
-      ],
-      unset: null,
+  {
+    variants: {
+      variant: {
+        default: "bg-primary text-primary-fg shadow-sm hover:bg-primary/90",
+        danger: "bg-danger text-danger-fg shadow-sm hover:bg-danger/90",
+        outline:
+          "border border-input bg-bg shadow-xs hover:bg-accent hover:text-accent-fg",
+        ghost: "hover:bg-accent hover:text-accent-fg",
+      },
+      size: {
+        default: "h-10 px-4 sm:h-9",
+        sm: "h-8 px-3 text-xs",
+        icon: "size-10 sm:size-9",
+      },
     },
-    size: {
-      default: ["h-9 px-4 py-2"],
-      sm: ["h-8 rounded-md px-3 text-xs"],
-      lg: ["h-10 rounded-md px-8"],
-      icon: ["size-9"],
-    },
-  },
-  defaultVariants: {
-    variant: "default",
-    size: "default",
-  },
-});
+    defaultVariants: { variant: "default", size: "default" },
+  }
+);
 
-export interface ButtonProps
-  extends React.ComponentProps<typeof ButtonPrimitive>,
-    VariantProps<typeof ButtonStyles> {}
+type Styles = VariantProps<typeof buttonStyles>;
 
-export function Button({ className, variant, size, ...props }: ButtonProps) {
+export interface ButtonProps extends React.ComponentProps<"button">, Styles {}
+
+export function Button({
+  className,
+  variant,
+  size,
+  type = "button",
+  ...props
+}: ButtonProps) {
   return (
-    <ButtonPrimitive
+    <button
       {...props}
-      className={(values) =>
-        ButtonStyles({
-          variant,
-          size,
-          className:
-            typeof className === "function" ? className(values) : className,
-        })
-      }
+      className={cn(buttonStyles({ variant, size }), className)}
+      type={type}
     />
   );
 }
 
-export interface LinkButtonProps
-  extends React.ComponentProps<typeof Link>,
-    VariantProps<typeof ButtonStyles> {}
+export interface LinkButtonProps extends React.ComponentProps<"a">, Styles {}
 
 export function LinkButton({
   className,
@@ -98,18 +55,6 @@ export function LinkButton({
   ...props
 }: LinkButtonProps) {
   return (
-    <Link
-      {...props}
-      className={(values) =>
-        ButtonStyles({
-          variant,
-          size,
-          className:
-            typeof className === "function" ? className(values) : className,
-        })
-      }
-    />
+    <a {...props} className={cn(buttonStyles({ variant, size }), className)} />
   );
 }
-
-export { ButtonPrimitive };

@@ -1,188 +1,89 @@
-import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { z } from "zod";
 
-const CONTENT_FILE = join(process.cwd(), "src/content/data/content.json");
+/**
+ * Shape of src/content/data/content.json. Shared by the site, the admin forms
+ * and the API. Unknown fields are kept (looseObject), so nothing gets lost.
+ */
+const text = (max: number) => z.string().max(max, `At most ${max} characters`);
+const day = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}/, "Please enter a date")
+  .refine((value) => !Number.isNaN(Date.parse(value)), "Please enter a date");
 
-export interface HeroContent {
-  name: string;
-  bio: string;
-  availableForWork: boolean;
-  showResumeButton: boolean;
-}
+const webUrl = z
+  .string()
+  .max(500)
+  .refine((v) => v === "" || /^https?:\/\/\S+$/i.test(v), {
+    message: "Must start with https://",
+  });
 
-export interface AboutContent {
-  title: string;
-  description: string;
-}
+export const heroSchema = z.looseObject({
+  name: text(120).min(1, "Please enter a name"),
+  bio: text(2000),
+  availableForWork: z.boolean(),
+  showResumeButton: z.boolean(),
+});
 
-export interface SiteContent {
-  name: string;
-  description: string;
-  email: string;
-  linkedIn: string;
-  profilePictureVersion?: number;
-}
+export const sectionsSchema = z.looseObject({
+  portfolioTitle: text(120),
+  experienceTitle: text(120),
+});
 
-export interface SectionsContent {
-  portfolioTitle: string;
-  experienceTitle: string;
-}
+export const aboutSchema = z.looseObject({
+  title: text(120),
+  description: text(5000),
+});
 
-export interface LocationContent {
-  city: string;
-  country: string;
-}
+export const siteSchema = z.looseObject({
+  name: text(120),
+  description: text(300),
+  email: z.union([
+    z.literal(""),
+    z.email("Please enter a valid e-mail address"),
+  ]),
+  linkedIn: webUrl,
+  profilePictureVersion: z.number().int().optional(),
+});
 
-export interface SkillContent {
-  name: string;
-  icon: string;
-  url: string;
-  customIcon?: string; // path to custom SVG in /public/icons/
-}
+export const locationSchema = z.looseObject({
+  city: text(120),
+  country: text(120),
+});
 
-export interface ExperienceContent {
-  id: string;
-  title: string;
-  company: string;
-  startedAt: string;
-  endedAt: string | null;
-  description: string;
-  skills: string[];
-}
+export const experienceSchema = z.looseObject({
+  id: z.string().min(1).max(80),
+  title: text(200).min(1, "Please enter a job title"),
+  company: text(200),
+  startedAt: day,
+  endedAt: day.nullable(),
+  description: text(5000),
+  skills: z.array(text(80)).max(60),
+});
 
-export interface ContentData {
-  hero: HeroContent;
-  sections: SectionsContent;
-  about: AboutContent;
-  site: SiteContent;
-  location: LocationContent;
-  experiences: ExperienceContent[];
-  skills: SkillContent[];
-}
+export const skillSchema = z.looseObject({
+  name: text(80).min(1, "Please enter a name"),
+  icon: z.string().max(80),
+  url: webUrl,
+  customIcon: z
+    .string()
+    .regex(/^\/icons\/[\w.-]+$/)
+    .optional(),
+});
 
-export function getContent(): ContentData {
-  try {
-    const data = readFileSync(CONTENT_FILE, "utf-8");
-    return JSON.parse(data);
-  } catch {
-    // Return default content if file doesn't exist
-    return {
-      hero: {
-        name: "Your Name",
-        bio: "Your bio goes here.",
-        availableForWork: false,
-        showResumeButton: true,
-      },
-      sections: {
-        portfolioTitle: "Portfolio",
-        experienceTitle: "Experience",
-      },
-      about: {
-        title: "About me",
-        description: "Your about section description.",
-      },
-      site: {
-        name: "Your Name",
-        description: "Your personal website",
-        email: "your@email.com",
-        linkedIn: "",
-      },
-      location: {
-        city: "Vienna",
-        country: "Austria",
-      },
-      experiences: [],
-      skills: [],
-    };
-  }
-}
+export const contentSchema = z.looseObject({
+  hero: heroSchema,
+  sections: sectionsSchema,
+  about: aboutSchema,
+  site: siteSchema,
+  location: locationSchema,
+  experiences: z.array(experienceSchema).max(100),
+  skills: z.array(skillSchema).max(100),
+});
 
-export function saveContent(content: ContentData): void {
-  writeFileSync(CONTENT_FILE, JSON.stringify(content, null, 2));
-}
+/** Parts that can be saved together in one step. */
+export const contentChangesSchema = contentSchema.partial().strict();
 
-export function updateHero(hero: Partial<HeroContent>): ContentData {
-  const content = getContent();
-  content.hero = { ...content.hero, ...hero };
-  saveContent(content);
-  return content;
-}
-
-export function updateSections(
-  sections: Partial<SectionsContent>
-): ContentData {
-  const content = getContent();
-  content.sections = { ...content.sections, ...sections };
-  saveContent(content);
-  return content;
-}
-
-export function updateAbout(about: Partial<AboutContent>): ContentData {
-  const content = getContent();
-  content.about = { ...content.about, ...about };
-  saveContent(content);
-  return content;
-}
-
-export function updateSite(site: Partial<SiteContent>): ContentData {
-  const content = getContent();
-  content.site = { ...content.site, ...site };
-  saveContent(content);
-  return content;
-}
-
-export function updateLocation(
-  location: Partial<LocationContent>
-): ContentData {
-  const content = getContent();
-  content.location = { ...content.location, ...location };
-  saveContent(content);
-  return content;
-}
-
-export function updateExperience(experience: ExperienceContent): ContentData {
-  const content = getContent();
-  const index = content.experiences.findIndex((e) => e.id === experience.id);
-
-  if (index >= 0) {
-    content.experiences[index] = experience;
-  } else {
-    content.experiences.push(experience);
-  }
-
-  saveContent(content);
-  return content;
-}
-
-export function deleteExperience(id: string): ContentData {
-  const content = getContent();
-  content.experiences = content.experiences.filter((e) => e.id !== id);
-  saveContent(content);
-  return content;
-}
-
-export function reorderExperiences(ids: string[]): ContentData {
-  const content = getContent();
-  const experienceMap = new Map(content.experiences.map((e) => [e.id, e]));
-  content.experiences = ids
-    .map((id) => experienceMap.get(id))
-    .filter((e): e is ExperienceContent => e !== undefined);
-  saveContent(content);
-  return content;
-}
-
-export function updateSkills(skills: SkillContent[]): ContentData {
-  const content = getContent();
-  content.skills = skills;
-  saveContent(content);
-  return content;
-}
-
-export function incrementProfilePictureVersion(): number {
-  const content = getContent();
-  const currentVersion = content.site.profilePictureVersion || 1;
-  const newVersion = currentVersion + 1;
-  content.site.profilePictureVersion = newVersion;
-  saveContent(content);
-  return newVersion;
-}
+export type ContentData = z.infer<typeof contentSchema>;
+export type ContentChanges = z.infer<typeof contentChangesSchema>;
+export type Experience = z.infer<typeof experienceSchema>;
+export type Skill = z.infer<typeof skillSchema>;

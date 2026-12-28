@@ -1,54 +1,26 @@
-import { cn } from "~/lib/cva";
-
-export interface MarqueeProps extends React.ComponentProps<"div"> {
-  pauseOnHover?: boolean;
-  reverse?: boolean;
-  children: React.JSX.Element[];
+interface MarqueeProps {
+  /** Shown once for screen readers and keyboard, repeated for the loop. */
+  items: { key: string; content: React.ReactNode; copy: React.ReactNode }[];
 }
 
-export function Marquee({
-  pauseOnHover = false,
-  reverse = false,
-  className,
-  children,
-  ...props
-}: MarqueeProps) {
-  if (!children) {
-    return null;
-  }
-
+/** Endless row; stands still on hover, on focus and with reduced motion. */
+export function Marquee({ items }: MarqueeProps) {
+  const rows = [0, 1, 2, 3];
   return (
-    <div
-      className={cn(
-        "group flex gap-(--gap) overflow-x-hidden",
-        "[--duration:40s] [--gap:1rem]",
-        "mask-[linear-gradient(to_right,transparent_0,black_128px,black_calc(100%-128px),transparent_100%)]",
-        className
-      )}
-      role="marquee"
-      {...props}
-    >
-      <div
-        className={cn(
-          "flex shrink-0 animate-marquee items-center gap-(--gap)",
-          pauseOnHover && "group-hover:animate-pause",
-          reverse && "animate-reverse"
-        )}
-      >
-        {children}
-        {children}
-      </div>
-      <div
-        aria-hidden="true"
-        className={cn(
-          "flex shrink-0 animate-marquee items-center gap-(--gap)",
-          pauseOnHover && "group-hover:animate-pause",
-          reverse && "animate-reverse"
-        )}
-      >
-        {children}
-        {children}
-      </div>
+    <div className="marquee">
+      {rows.map((row) => (
+        <ul
+          aria-hidden={row > 0 || undefined}
+          className={`marquee-row ${row > 0 ? "marquee-copy" : ""}`}
+          key={row}
+        >
+          {items.map((item) => (
+            <li className="flex shrink-0" key={item.key}>
+              {row === 0 ? item.content : item.copy}
+            </li>
+          ))}
+        </ul>
+      ))}
     </div>
   );
 }

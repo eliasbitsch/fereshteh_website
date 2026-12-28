@@ -1,83 +1,65 @@
 "use client";
 
-import { useState } from "react";
-import { Drawer } from "vaul";
+import { useRef } from "react";
 import { navLinks } from "~/config/site";
-import { cx } from "~/lib/cva";
+import { Icons } from "./icons";
 import { Button } from "./ui/button";
-import { DialogStyles } from "./ui/dialog";
 
+const SWIPE_DISTANCE = 60;
+
+/** Menu for small screens: slides in from the right, closes by swiping back. */
 export function MobileNav() {
-  const [open, setOpen] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const start = useRef(0);
+  const close = () => dialog.current?.close();
 
   return (
-    <Drawer.Root direction="right" onOpenChange={setOpen} open={open}>
+    <div className="md:hidden">
       <Button
-        aria-label="Toggle Menu"
-        className="ml-auto size-8 rounded-full md:hidden"
-        onPress={() => setOpen((prev) => !prev)}
+        aria-haspopup="dialog"
+        aria-label="Open menu"
+        onClick={() => dialog.current?.showModal()}
         size="icon"
-        variant="outline"
+        variant="ghost"
       >
-        <div
-          aria-hidden
-          className={cx(
-            "absolute h-0.5 w-3.5 transform-gpu bg-muted-fg transition-transform",
-            open ? "translate-y-0 rotate-45" : "-translate-y-1"
-          )}
-        />
-        <div
-          aria-hidden
-          className={cx(
-            "absolute h-0.5 w-3.5 transform-gpu bg-muted-fg transition-transform",
-            open ? "translate-y-0 -rotate-45" : "translate-y-1"
-          )}
-        />
+        <Icons.Menu className="size-5" />
       </Button>
-      <Drawer.Portal>
-        <Drawer.Overlay className={DialogStyles.Overlay()} />
-        <Drawer.Content
-          aria-describedby={undefined}
-          className="data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right fixed inset-y-0 top-16 right-0 z-50 h-full w-3/4 gap-4 border-border border-l bg-bg p-6 shadow-lg transition ease-in-out data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:duration-300 data-[state=open]:duration-500 sm:max-w-sm"
+      <dialog
+        aria-label="Menu"
+        className="drawer flex-col border-l bg-bg p-6 text-fg shadow-lg open:flex"
+        onClick={(e) => e.target === e.currentTarget && close()}
+        onTouchEnd={(e) => {
+          if (e.changedTouches[0].clientX - start.current > SWIPE_DISTANCE) {
+            close();
+          }
+        }}
+        onTouchStart={(e) => {
+          start.current = e.touches[0].clientX;
+        }}
+        ref={dialog}
+      >
+        <Button
+          aria-label="Close menu"
+          className="-mt-2 -mr-2 self-end"
+          onClick={close}
+          size="icon"
+          variant="ghost"
         >
-          <Drawer.Title className="sr-only">Menu</Drawer.Title>
-          <div className="my-6 flex flex-col gap-3">
-            {navLinks.map((item) => (
-              <MobileLink
-                href={item.href}
-                key={item.href}
-                onOpenChange={setOpen}
-              >
-                {item.label}
-              </MobileLink>
-            ))}
-          </div>
-        </Drawer.Content>
-      </Drawer.Portal>
-    </Drawer.Root>
-  );
-}
-
-interface MobileLinkProps {
-  href: string;
-  onOpenChange?: (open: boolean) => void;
-  children: React.ReactNode;
-}
-
-function MobileLink({ href, onOpenChange, children }: MobileLinkProps) {
-  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-      window.history.pushState(null, "", href);
-      onOpenChange?.(false);
-    }
-  };
-
-  return (
-    <a className="border-b py-3" href={href} onClick={handleClick}>
-      {children}
-    </a>
+          <Icons.X className="size-5" />
+        </Button>
+        <nav aria-label="Sections" className="mt-2 flex flex-col">
+          {navLinks.map(({ id, label }) => (
+            <a
+              className="border-b py-4 text-lg outline-hidden focus-visible:text-primary active:text-primary"
+              href={`#${id}`}
+              key={id}
+              onClick={close}
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+      </dialog>
+    </div>
   );
 }

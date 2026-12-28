@@ -1,46 +1,28 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
 # dependencies
 /node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
 
-# testing
-/coverage
-
-# next.js
+# build and test output
 /.next/
 /out/
-
-# production
-/build
+/coverage
+/playwright-report
+/test-results
+/.e2e
+*.tsbuildinfo
+next-env.d.ts
+__pycache__
 
 # misc
 .DS_Store
 *.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# env files (can opt-in for committing if needed)
+*.log
 .env*
 
-# vercel
-.vercel
+# Accounts and sessions of the admin area: never commit
+src/content/data/admins.json
+src/content/data/sessions.json
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-
-# mdx files (fumadocs)
-.source
-
-# CMS sessions (sensitive, don't commit)
-src/content/data/sessions.json# Trigger rebuild
+# Converted project images (created by the server) and temporary uploads
+/public/projects-jpg/*/
+.trash/
+.upload-*

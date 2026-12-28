@@ -1,84 +1,69 @@
 "use client";
 
-import {
-  OverlayArrow,
-  Tooltip as TooltipPrimitive,
-  type TooltipProps as TooltipPrimitiveProps,
-  TooltipTrigger,
-} from "react-aria-components";
-import { cva, type VariantProps } from "~/lib/cva";
+import { useEffect, useRef, useState } from "react";
 
-export const TooltipStyles = cva({
-  base: [
-    "group rounded-lg border px-3 py-1.5 text-sm will-change-transform dark:shadow-none [&_strong]:font-medium",
-    "entering:placement-left:slide-in-from-right-2 entering:placement-right:slide-in-from-left-2 entering:placement-top:slide-in-from-bottom-2 entering:placement-bottom:slide-in-from-top-2",
+interface TooltipProps {
+  label: string;
+  children: React.ReactNode;
+  className?: string;
+}
 
-    "entering:fade-in entering:animate-in",
-    "exiting:fade-out exiting:animate-out",
-  ],
-  variants: {
-    intent: {
-      default: [
-        "bg-popover text-popover-fg [&_.arx]:fill-popover [&_.arx]:stroke-border",
-      ],
-      inverse: [
-        "border-transparent bg-dark text-light dark:bg-light dark:text-dark [&_.arx]:fill-dark [&_.arx]:stroke-transparent dark:[&_.arx]:fill-light",
-      ],
-    },
-  },
-  defaultVariants: {
-    intent: "default",
-  },
-});
+/**
+ * Small hint above a control on hover and keyboard focus. Sits in the top
+ * layer, so it is never cut off. The control needs its own accessible name.
+ */
+export function Tooltip({ label, children, className }: TooltipProps) {
+  const anchor = useRef<HTMLSpanElement>(null);
+  const bubble = useRef<HTMLSpanElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
 
-export const TooltipRoot = TooltipTrigger;
-
-export interface TooltipContentProps
-  extends TooltipPrimitiveProps,
-    VariantProps<typeof TooltipStyles> {}
-
-export function TooltipContent({
-  className,
-  intent = "default",
-  offset = 10,
-  ...props
-}: TooltipContentProps) {
-  return (
-    <TooltipPrimitive
-      {...props}
-      className={(values) =>
-        TooltipStyles({
-          intent,
-          className:
-            typeof className === "function" ? className(values) : className,
-        })
+  useEffect(() => {
+    const element = bubble.current;
+    const target = anchor.current;
+    if (!(isOpen && element && target)) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      const box = target.getBoundingClientRect();
+      element.showPopover?.();
+      const { offsetWidth: width, offsetHeight: height } = element;
+      const left = box.left + box.width / 2 - width / 2;
+      const above = box.top - height - 8;
+      element.style.left = `${Math.min(innerWidth - width - 8, Math.max(8, left))}px`;
+      element.style.top = `${above > 8 ? above : box.bottom + 8}px`;
+      element.dataset.open = "";
+    }, 250);
+    const close = () => setIsOpen(false);
+    addEventListener("scroll", close, { passive: true, once: true });
+    return () => {
+      clearTimeout(timer);
+      removeEventListener("scroll", close);
+      delete element.dataset.open;
+      if (element.matches(":popover-open")) {
+        element.hidePopover();
       }
-      offset={offset}
-    />
-  );
-}
+    };
+  }, [isOpen]);
 
-export function TooltipArrow({
-  className,
-  ...props
-}: React.ComponentProps<typeof OverlayArrow>) {
   return (
-    <OverlayArrow {...props}>
-      <svg
+    <span
+      className={className ?? "inline-flex"}
+      onBlur={() => setIsOpen(false)}
+      onFocus={(e) => setIsOpen(e.target.matches(":focus-visible"))}
+      onKeyDown={(e) => e.key === "Escape" && setIsOpen(false)}
+      onPointerEnter={(e) => setIsOpen(e.pointerType === "mouse")}
+      onPointerLeave={() => setIsOpen(false)}
+      ref={anchor}
+    >
+      {children}
+      <span
         aria-hidden="true"
-        className="arx group-placement-bottom:rotate-180 group-placement-left:-rotate-90 group-placement-right:rotate-90 forced-colors:fill-[Canvas] forced-colors:stroke-[ButtonBorder]"
-        height={12}
-        viewBox="0 0 12 12"
-        width={12}
+        className="tooltip pointer-events-none fixed m-0 rounded-lg border bg-popover px-3 py-1.5 text-popover-fg text-sm shadow-sm"
+        popover="manual"
+        ref={bubble}
       >
-        <path d="M0 0 L6 6 L12 0" />
-      </svg>
-    </OverlayArrow>
+        {label}
+      </span>
+    </span>
   );
 }
-
-export const Tooltip = {
-  Root: TooltipRoot,
-  Content: TooltipContent,
-  Arrow: TooltipArrow,
-};
