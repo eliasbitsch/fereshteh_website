@@ -57,7 +57,7 @@ describe("accounts and sessions", () => {
 
   it("ends sessions on sign-out and after their time", async () => {
     const { validateSession, createSession, destroySession, SESSION_SECONDS } =
-      await load();
+      (await createAccount()).auth;
     const first = createSession(EMAIL);
     const second = createSession(EMAIL);
     expect(validateSession(first)?.email).toBe(EMAIL);
@@ -66,6 +66,14 @@ describe("accounts and sessions", () => {
     expect(validateSession(second)?.email).toBe(EMAIL);
     vi.useFakeTimers({ now: Date.now() + SESSION_SECONDS * 1000 + 1 });
     expect(validateSession(second)).toBeNull();
+  });
+
+  it("ends the session when the account is removed", async () => {
+    const { auth } = await createAccount();
+    const session = auth.createSession(EMAIL);
+    expect(auth.validateSession(session)?.email).toBe(EMAIL);
+    box.write(ADMINS, { admins: [] });
+    expect(auth.validateSession(session)).toBeNull();
   });
 
   it("ignores sessions of the previous version", async () => {

@@ -41,7 +41,10 @@ describe("admin API", () => {
   let box: Sandbox;
   beforeEach(async () => {
     box = createSandbox({ withRealContent: true });
-    const { createSession } = await import("~/server/auth");
+    const { createSession, createPasswordToken } = await import(
+      "~/server/auth"
+    );
+    createPasswordToken("admin@example.test", { create: true });
     session = createSession("admin@example.test");
   });
   afterEach(() => box.cleanup());
@@ -96,7 +99,7 @@ describe("admin API", () => {
     await upload(PDF);
     const answer = await upload("%PDF-1.4 other", "new one.PDF");
     expect(answer.status).toBe(409);
-    expect((await answer.json()).key).toBe("new one");
+    expect((await answer.json()).key).toBe("New One");
     expect(box.read("public/projects/New One.pdf")).toBe(PDF);
   });
 
