@@ -60,7 +60,8 @@ export function useVisibleRange(
     const schedule = () => {
       frame ||= requestAnimationFrame(update);
     };
-    update();
+    // Not right now: a zoom sets the scroll position just after this.
+    schedule();
     view.addEventListener("scroll", schedule, { passive: true });
     const resize = new ResizeObserver(schedule);
     resize.observe(view);

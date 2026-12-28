@@ -84,6 +84,51 @@ test("a closer look loads sharper tiles", async ({ page }) => {
   await expect.poll(width).toBeGreaterThanOrEqual(0.99);
 });
 
+test("the page stays sharp until the sharper tiles are there", async ({
+  page,
+}) => {
+  await open(page);
+  await box(page).evaluate((e) => {
+    e.scrollTop = e.scrollHeight / 2;
+  });
+  await page.waitForTimeout(1000);
+  await page.route("**/projects-jpg/**/*.webp", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await route.continue();
+  });
+  // Every frame: is there a finished tile in the middle of the window?
+  await page.evaluate(() => {
+    const store = window as unknown as { blurred: number; frames: number };
+    store.blurred = 0;
+    store.frames = 0;
+    const [x, y] = [innerWidth / 2, innerHeight / 2];
+    const look = () => {
+      const isSharp = [
+        ...document.querySelectorAll('.sheet-image[data-shown][src*="-"]'),
+      ].some((image) => {
+        const r = image.getBoundingClientRect();
+        const isThere =
+          r.left <= x && r.right >= x && r.top <= y && r.bottom >= y;
+        return isThere && getComputedStyle(image).opacity === "1";
+      });
+      store.frames += 1;
+      store.blurred += isSharp ? 0 : 1;
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  for (let i = 0; i < 4; i++) {
+    await page.getByRole("button", { name: "Zoom in" }).click();
+  }
+  await page.waitForTimeout(2500);
+  const result = await page.evaluate(() => {
+    const { blurred, frames } = window as unknown as Record<string, number>;
+    return { blurred, frames };
+  });
+  expect(result.frames).toBeGreaterThan(30);
+  expect(result.blurred).toBe(0);
+});
+
 test("dragging moves the enlarged page", async ({ page }) => {
   await open(page);
   await page.mouse.dblclick(640, 400);

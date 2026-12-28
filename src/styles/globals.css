@@ -135,7 +135,7 @@
     --card: 0.16 0.01 262.25;
     --card-fg: 0.98 0 0;
 
-    --popover: 0.16 0.01 262.25;
+    --popover: 0.205 0.012 262.25;
     --popover-fg: 0.98 0 0;
 
     --primary: 49.07% 0.241 292.58;
@@ -362,6 +362,18 @@
   .menu:popover-open {
     opacity: 1;
     transform: none;
+  }
+
+  /* Fields and rows need a visible edge to look usable. */
+  .dark .admin {
+    --border: 0.27 0.012 262.25;
+    --input: 0.32 0.012 262.25;
+  }
+  /* Shadows do not show on a dark page, a lighter surface and edge do. */
+  .dark :is(.menu, .modal, .save-bar, .tooltip) {
+    --border: 0.31 0.012 262.25;
+    --input: 0.34 0.012 262.25;
+    --muted: 0.28 0.012 262.25;
   }
 
   dialog:modal {

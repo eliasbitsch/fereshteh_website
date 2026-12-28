@@ -27,7 +27,7 @@ test.afterEach(async ({ page }) => {
 
 test("a changed text is live after saving and says so", async ({ page }) => {
   await bio(page).fill("First version");
-  await expect(status(page)).toHaveText("1 not saved yet");
+  await expect(status(page)).toHaveText("1 text not saved yet");
   await save(page).click();
   await expect(status(page)).toHaveText("All changes are live");
   await page.goto("/");

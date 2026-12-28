@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { Icons } from "~/components/icons";
 import { Button } from "~/components/ui/button";
+import { cn } from "~/lib/cva";
 import type { FieldPath } from "../_lib/fields";
 import { fields } from "../_lib/fields";
 import { useTextEdits } from "../_lib/text-edits";
@@ -56,11 +57,17 @@ export function SaveBar({ onShowField }: SaveBarProps) {
   }
   return (
     <div className="save-bar">
-      <p className="min-w-0 flex-1 basis-40 text-sm" role="status">
+      <p
+        className={cn(
+          "min-w-0 flex-1 text-sm",
+          failure ? "basis-full sm:basis-40" : "basis-auto"
+        )}
+        role="status"
+      >
         {failure ? (
           <span className="text-danger flex items-start gap-2">
             <Icons.Alert className="mt-0.5 size-4 shrink-0" />
-            <span>{failure}. Your text is kept.</span>
+            <span>{failure.replace(/\.$/, "")}. Your text is kept.</span>
           </span>
         ) : (
           `${count} unsaved ${count === 1 ? "change" : "changes"}`

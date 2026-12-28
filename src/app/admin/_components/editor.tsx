@@ -194,7 +194,7 @@ function SaveStatus() {
   if (isSaving) {
     text = "Saving…";
   } else if (count > 0) {
-    text = `${count} not saved yet`;
+    text = `${count} ${count === 1 ? "text" : "texts"} not saved yet`;
   }
   return (
     <p

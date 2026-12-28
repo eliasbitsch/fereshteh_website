@@ -25,13 +25,16 @@ export function TileLayer({ level, range, onComplete }: TileLayerProps) {
   const [loaded, setLoaded] = useState<ReadonlySet<string>>(new Set());
   const [shown, setShown] = useState<ReadonlySet<string>>(new Set());
 
-  const mounted = useMemo(
-    () => (range ? level.tiles(range.loadFrom, range.loadTo) : []),
-    [level, range]
-  );
   const visible = useMemo(
     () => (range ? level.tiles(range.from, range.to) : []),
     [level, range]
+  );
+  // Loading ahead starts after the first window, which gets the whole line.
+  const isStarted = shown.size > 0;
+  const mounted = useMemo(
+    () =>
+      range && isStarted ? level.tiles(range.loadFrom, range.loadTo) : visible,
+    [level, range, isStarted, visible]
   );
 
   const markLoaded = useCallback(

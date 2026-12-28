@@ -87,6 +87,9 @@ export function SheetView({
   );
 }
 
+/** Fades the preview in as soon as it is there, before React has started. */
+const SHOW_EARLY = `{const i=document.currentScript.previousElementSibling,s=()=>{i.dataset.shown=""};i.complete?s():i.addEventListener("load",s)}`;
+
 function Preview({ src }: { src: string }) {
   const image = useRef<HTMLImageElement>(null);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -97,14 +100,18 @@ function Preview({ src }: { src: string }) {
     }
   }, []);
   return (
-    <img
-      alt=""
-      className="sheet-image size-full"
-      data-shown={isLoaded || undefined}
-      draggable={false}
-      onLoad={() => setIsLoaded(true)}
-      ref={image}
-      src={src}
-    />
+    <>
+      <img
+        alt=""
+        className="sheet-image size-full"
+        data-shown={isLoaded || undefined}
+        draggable={false}
+        onLoad={() => setIsLoaded(true)}
+        ref={image}
+        src={src}
+        suppressHydrationWarning
+      />
+      <script dangerouslySetInnerHTML={{ __html: SHOW_EARLY }} />
+    </>
   );
 }
