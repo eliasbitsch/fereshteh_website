@@ -73,5 +73,14 @@ Passwords are stored as argon2id. Hashes in the old format are never accepted.
 
 ## Deployment
 
-`docker compose up -d` with `UMAMI_DB_PASSWORD` and `UMAMI_APP_SECRET` in the
-environment file. Back up the content folders first; they are the only copy.
+`docker compose` needs `UMAMI_DB_PASSWORD` and `UMAMI_APP_SECRET` in the
+environment file. Updates run on the server, inside the project folder:
+
+```bash
+bash update.sh <image.tar.gz> <docker-compose.yml>   # backs up, installs, compares
+bash rollback.sh <stamp> [--umami]                   # back to the version before
+```
+
+Both scripts are in `scripts/deploy`. Build the image as
+`fereshteh-website:latest` and copy it over with the compose file. The content
+folders are the only copy of the content, so never update without the backup.
