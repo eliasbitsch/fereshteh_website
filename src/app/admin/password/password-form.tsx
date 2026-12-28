@@ -12,7 +12,6 @@ const MIN_LENGTH = 12;
 
 export function PasswordForm() {
   const [token, setToken] = useState<string | null>(null);
-  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [state, setState] = useState<"input" | "sending" | "done">("input");
 
@@ -22,8 +21,10 @@ export function PasswordForm() {
     history.replaceState(null, "", location.pathname);
   }, []);
 
-  const submit = async (event: React.FormEvent) => {
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    // Read from the form: it may have been typed before React took over.
+    const password = String(new FormData(event.currentTarget).get("password"));
     if (password.length < MIN_LENGTH) {
       setError(`Please use at least ${MIN_LENGTH} characters.`);
       return;
@@ -61,7 +62,7 @@ export function PasswordForm() {
     );
   }
   return (
-    <form className="flex flex-col gap-5" onSubmit={submit}>
+    <form className="flex flex-col gap-5" method="post" onSubmit={submit}>
       <Field
         hint={`At least ${MIN_LENGTH} characters. A short sentence is easy to remember.`}
         label="New password"
@@ -72,9 +73,8 @@ export function PasswordForm() {
             autoComplete="new-password"
             autoFocus
             minLength={MIN_LENGTH}
-            onChange={(e) => setPassword(e.target.value)}
+            name="password"
             required
-            value={password}
           />
         )}
       </Field>
@@ -88,7 +88,7 @@ export function PasswordForm() {
 
 const SignInLink = () => (
   <Link
-    className="font-medium text-primary text-sm underline-offset-4 hover:underline"
+    className="text-sm font-medium underline underline-offset-4"
     href="/admin/login"
   >
     Go to sign in

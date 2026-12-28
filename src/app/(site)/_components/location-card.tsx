@@ -44,10 +44,15 @@ export function LocationCard({ title }: { title: React.ReactNode }) {
   return (
     <div className="relative min-h-80 overflow-hidden rounded-xl border p-5 lg:p-6">
       {title}
-      <div className="absolute inset-x-0 top-8 mx-auto aspect-square w-full max-w-97 px-2">
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-8 mx-auto aspect-square w-full max-w-97 px-2"
+      >
         <canvas
-          aria-hidden="true"
           className="globe size-full cursor-grab touch-pan-y opacity-0 transition-opacity duration-500 active:cursor-grabbing"
+          onLostPointerCapture={() => {
+            drag.current = null;
+          }}
           onPointerDown={(e) => {
             e.currentTarget.setPointerCapture(e.pointerId);
             drag.current = e.clientX - rotation.current.target * 200;
@@ -57,9 +62,6 @@ export function LocationCard({ title }: { title: React.ReactNode }) {
               rotation.current.target = (e.clientX - drag.current) / 200;
               redraw.current();
             }
-          }}
-          onLostPointerCapture={() => {
-            drag.current = null;
           }}
           ref={canvas}
         />

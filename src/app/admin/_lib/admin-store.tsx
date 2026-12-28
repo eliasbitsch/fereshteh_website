@@ -19,16 +19,16 @@ type ProjectChange = (projects: AdminProject[]) => AdminProject[];
 type ProjectAnswer = Pick<AdminState, "projects" | "deleted">;
 
 interface AdminStore extends Omit<AdminState, "revision"> {
-  isSaving: boolean;
   /** Shown at once, saved right away, taken back if saving fails. */
   changeContent: (change: ContentChange) => Promise<void>;
   changeProjects: (
     request: () => Promise<ProjectAnswer>,
     preview?: ProjectChange
   ) => Promise<void>;
+  isSaving: boolean;
+  receiveContent: (content: ContentData, revision: string) => void;
   receiveProjects: (answer: ProjectAnswer) => void;
   setResume: (resume: AdminState["resume"]) => void;
-  receiveContent: (content: ContentData, revision: string) => void;
 }
 
 const Context = createContext<AdminStore | null>(null);

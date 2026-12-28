@@ -1,22 +1,10 @@
 "use client";
 
-import {
-  type RefObject,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import type { RefObject } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import {
-  clamp,
-  fitWidth,
-  MIN_ZOOM,
-  maxZoom,
-  place,
-  type Rect,
-} from "~/lib/sheet";
+import type { Rect } from "~/lib/sheet";
+import { clamp, fitWidth, MIN_ZOOM, maxZoom, place } from "~/lib/sheet";
 import { attachGestures } from "./gestures";
 
 const STEP = 1.25;
@@ -30,20 +18,20 @@ interface Point {
 }
 
 interface UseZoomOptions {
-  scroller: RefObject<HTMLDivElement | null>;
   page: RefObject<HTMLDivElement | null>;
   ratio: number;
+  scroller: RefObject<HTMLDivElement | null>;
 }
 
 export interface Zoom {
-  value: number;
-  /** Width of the sheet at 100 %, null until the page is measured. */
-  fitWidth: number | null;
   canZoomIn: boolean;
   canZoomOut: boolean;
+  /** Width of the sheet at 100 %, null until the page is measured. */
+  fitWidth: number | null;
+  reset: () => void;
+  value: number;
   zoomIn: () => void;
   zoomOut: () => void;
-  reset: () => void;
 }
 
 /** What the gestures use: changes that are visible but not final yet. */
@@ -52,10 +40,10 @@ export interface LiveZoom {
   change: (factor: number, anchor: Point, shift?: Point) => void;
   /** Settles within the limits and makes the zoom final. */
   finish: () => void;
+  reset: () => void;
+  step: (direction: 1 | -1) => void;
   /** Toggles between 100 % and a comfortable reading size. */
   toggle: (anchor: Point) => void;
-  step: (direction: 1 | -1) => void;
-  reset: () => void;
 }
 
 const easeOut = (t: number) => 1 - (1 - t) ** 3;

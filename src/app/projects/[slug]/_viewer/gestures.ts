@@ -6,9 +6,9 @@ const MAX_WHEEL_DELTA = 25;
 const DRAG_THRESHOLD = 4;
 
 interface GestureEvent extends UIEvent {
-  scale: number;
   clientX: number;
   clientY: number;
+  scale: number;
 }
 
 /**
@@ -38,10 +38,7 @@ export function attachGestures(box: HTMLElement, zoom: LiveZoom): () => void {
         -MAX_WHEEL_DELTA,
         Math.min(MAX_WHEEL_DELTA, event.deltaY)
       );
-      zoom.change(
-        Math.exp(-delta * 0.01),
-        local(event.clientX, event.clientY)
-      );
+      zoom.change(Math.exp(-delta * 0.01), local(event.clientX, event.clientY));
       clearTimeout(idle);
       idle = setTimeout(zoom.finish, WHEEL_IDLE_MS);
     },

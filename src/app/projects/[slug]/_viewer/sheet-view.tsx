@@ -1,17 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { pickLevel, type Sheet } from "~/lib/sheet";
+import type { Sheet } from "~/lib/sheet";
+import { pickLevel } from "~/lib/sheet";
 import { TileLayer } from "./tile-layer";
-import type { Zoom } from "./use-zoom";
 import { useVisibleRange } from "./use-visible-range";
+import type { Zoom } from "./use-zoom";
 
 interface SheetViewProps {
+  page: React.RefObject<HTMLDivElement | null>;
+  scroller: React.RefObject<HTMLDivElement | null>;
   sheet: Sheet;
   title: string;
   zoom: Zoom;
-  scroller: React.RefObject<HTMLDivElement | null>;
-  page: React.RefObject<HTMLDivElement | null>;
 }
 
 /** Time for the soft change to finish before the layer below is removed. */
@@ -56,29 +57,31 @@ export function SheetView({
       tabIndex={0}
     >
       <div className="sheet-frame">
-      <div
-        aria-label={title}
-        className="sheet"
-        ref={page}
-        role="img"
-        style={
-          {
-            "--zoom": zoom.value,
-            aspectRatio: `1 / ${sheet.ratio}`,
-            backgroundImage: sheet.micro ? `url("${sheet.micro}")` : undefined,
-          } as React.CSSProperties
-        }
-      >
-        {sheet.preview ? <Preview src={sheet.preview} /> : null}
-        {levels.map((level) => (
-          <TileLayer
-            key={level}
-            level={sheet.levels[level]}
-            onComplete={() => dropOthers(level)}
-            range={range}
-          />
-        ))}
-      </div>
+        <div
+          aria-label={title}
+          className="sheet"
+          ref={page}
+          role="img"
+          style={
+            {
+              "--zoom": zoom.value,
+              aspectRatio: `1 / ${sheet.ratio}`,
+              backgroundImage: sheet.micro
+                ? `url("${sheet.micro}")`
+                : undefined,
+            } as React.CSSProperties
+          }
+        >
+          {sheet.preview ? <Preview src={sheet.preview} /> : null}
+          {levels.map((level) => (
+            <TileLayer
+              key={level}
+              level={sheet.levels[level]}
+              onComplete={() => dropOthers(level)}
+              range={range}
+            />
+          ))}
+        </div>
       </div>
     </div>
   );

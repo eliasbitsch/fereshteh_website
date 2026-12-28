@@ -34,7 +34,7 @@ export function SignedOutDialog() {
       title="Please sign in again"
       width="26rem"
     >
-      <p className="mb-5 text-muted-fg text-sm leading-relaxed">
+      <p className="text-muted-fg mb-5 text-sm leading-relaxed">
         You were signed out after a while. Your changes are still here; sign in
         and save them again.
       </p>

@@ -8,8 +8,8 @@ import { Modal } from "~/components/ui/modal";
 import type { AdminProject } from "~/lib/projects";
 import { useAdmin } from "../_lib/admin-store";
 import { messageOf, upload } from "../_lib/api";
+import type { CropView } from "../_lib/crop";
 import {
-  type CropView,
   cropOf,
   imageStyle,
   moveView,
@@ -24,10 +24,10 @@ const ACCEPT = "image/png,image/jpeg,image/webp,image/avif";
 const KEY_STEP = 0.03;
 
 interface CoverDialogProps {
-  project: AdminProject;
   /** Picture that was dropped on the project. */
   initialFile?: File;
   onClosed: () => void;
+  project: AdminProject;
 }
 
 export function CoverDialog({
@@ -106,7 +106,7 @@ export function CoverDialog({
             view={view}
           />
         ) : (
-          <div className="aspect-video overflow-hidden rounded-lg bg-muted">
+          <div className="bg-muted aspect-video overflow-hidden rounded-lg">
             {project.coverPath ? (
               <img
                 alt={`Current cover of ${project.title}`}
@@ -132,9 +132,9 @@ export function CoverDialog({
 
 interface CropperProps {
   file: File;
-  view: CropView | null;
   onChange: (view: CropView) => void;
   onUnreadable: () => void;
+  view: CropView | null;
 }
 
 /** The frame is what visitors see; the picture moves behind it. */
@@ -164,7 +164,7 @@ function Cropper({ file, view, onChange, onUnreadable }: CropperProps) {
     <div>
       <div
         aria-label="Visible part of the picture. Drag it or use the arrow keys."
-        className="relative aspect-video cursor-grab touch-none overflow-hidden rounded-lg bg-muted outline-hidden ring-offset-2 ring-offset-popover focus-visible:ring-2 focus-visible:ring-primary active:cursor-grabbing"
+        className="bg-muted ring-offset-popover focus-visible:ring-primary relative aspect-video cursor-grab touch-none overflow-hidden rounded-lg ring-offset-2 outline-hidden focus-visible:ring-2 active:cursor-grabbing"
         onKeyDown={onKeyDown}
         onLostPointerCapture={() => {
           last.current = null;
@@ -204,7 +204,7 @@ function Cropper({ file, view, onChange, onUnreadable }: CropperProps) {
       <label className="mt-3 flex items-center gap-3 text-sm">
         <span className="font-medium">Zoom</span>
         <input
-          className="h-8 flex-1 accent-primary"
+          className="accent-primary h-8 flex-1"
           disabled={!view}
           max={4}
           min={1}

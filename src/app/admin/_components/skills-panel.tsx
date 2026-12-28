@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { SkillMark } from "~/components/skill-mark";
 import { Icons } from "~/components/icons";
+import { SkillMark } from "~/components/skill-mark";
 import { Button } from "~/components/ui/button";
 import { Menu } from "~/components/ui/menu";
 import type { Skill } from "~/lib/content";
@@ -14,8 +14,8 @@ import { SkillDialog } from "./skill-dialog";
 import { SortableList } from "./sortable-list";
 
 interface KeyedSkill {
-  key: string;
   item: Skill;
+  key: string;
 }
 
 export function SkillsPanel() {
@@ -63,7 +63,7 @@ export function SkillsPanel() {
               {handle}
               <div className="flex min-w-0 flex-1 items-center gap-3 py-1.5 pr-1.5">
                 <SkillMark className="size-7" skill={skill.item} />
-                <p className="min-w-0 flex-1 truncate font-medium text-sm">
+                <p className="min-w-0 flex-1 truncate text-sm font-medium">
                   {skill.item.name}
                 </p>
                 <Button
@@ -98,7 +98,7 @@ export function SkillsPanel() {
           )}
         </SortableList>
       ) : (
-        <p className="py-6 text-center text-muted-fg text-sm">
+        <p className="text-muted-fg py-6 text-center text-sm">
           No skills yet. Add the tools and methods you work with.
         </p>
       )}

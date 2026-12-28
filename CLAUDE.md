@@ -1,20 +1,15 @@
-# fereshteh_website — Claude Code Notes
+# fereshteh_website
 
-Portfolio site (Next.js + Bun) that serves long single-page PDFs as pre-rendered WebP tile images.
+Portfolio of a UI/UX designer: small details matter. Read `README.md` for the
+structure, commands and the conversion of PDFs.
 
-## PDF portfolio conversion
-
-The site uses **rasterized WebP tiles** instead of pdf.js because the portfolio PDFs are extremely tall (up to 92 ft / 80000+ pt). pdf.js stutters on them, server-side conversion OOMs the 2GB container.
-
-**Two conversion paths:**
-
-- **Small/normal PDFs** (A4, multi-page, <10MB): Server converts automatically via `scripts/convert-pdf.py` (pdftoppm + Pillow).
-- **Giant single-page portfolio PDFs** (HAPTO, ECOFIT, Aura): Run `scripts/convert-local.py` on a beefier host (uses all CPU cores in parallel), then SCP the tiles into `public/projects-jpg/` and update the matching `.status.json` to `{"status": "done", ...}`. The VPS container would OOM-kill on these.
-
-**Config invariants:**
-
-- WebP quality `80`, `MAX_WIDTH 3000`, `STRIP_HEIGHT 2000`.
-- Status files at `public/projects-jpg/<name>.status.json` track conversion state; admin panel polls `/api/content/projects/conversion-status` and renders progress bars.
-- Container memory limit: 2GB. VPS host has 7.7GB RAM + 4GB swap, but other services compete.
-
-@/home/elias/vault/memory/claudeos-vps/fereshteh_website/MEMORY.md
+- The content folders on the server are Fereshteh's work. Back them up before a
+  deployment and never overwrite them with the copies in this repository.
+- `src/content/data/admins.json` and `sessions.json` never go into git.
+- Every file in the content folders is written through `src/server/json-store.ts`
+  or by renaming a finished temporary file, never in place.
+- Admin area: lists, switches and uploads are live at once; texts are drafts
+  until "Save changes". New fields follow the same rule.
+- Raise `FORMAT_VERSION` in `scripts/convert-pdf.py` when the tiles change; all
+  PDFs are then converted again at the next start.
+- The end-to-end tests change content: only against `tests/e2e/serve.sh`.

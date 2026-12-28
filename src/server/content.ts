@@ -1,9 +1,6 @@
 import { createHash } from "node:crypto";
-import {
-  type ContentChanges,
-  type ContentData,
-  contentSchema,
-} from "~/lib/content";
+import type { ContentChanges, ContentData } from "~/lib/content";
+import { contentSchema } from "~/lib/content";
 import { readJson, writeJson } from "./json-store";
 import { dataFile } from "./paths";
 
@@ -30,7 +27,10 @@ export function getContent(): ContentData {
 }
 
 export const getRevision = (content = getContent()): string =>
-  createHash("sha256").update(JSON.stringify(content)).digest("hex").slice(0, 16);
+  createHash("sha256")
+    .update(JSON.stringify(content))
+    .digest("hex")
+    .slice(0, 16);
 
 export class RevisionConflict extends Error {}
 

@@ -6,10 +6,10 @@ import { useEffect, useState } from "react";
 export interface Range {
   /** In the window right now. */
   from: number;
-  to: number;
   /** Including what is loaded ahead of scrolling. */
   loadFrom: number;
   loadTo: number;
+  to: number;
 }
 
 /** Steps keep React quiet while scrolling: an update per 1/4 window is enough. */

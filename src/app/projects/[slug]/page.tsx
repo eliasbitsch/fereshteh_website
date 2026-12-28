@@ -37,7 +37,9 @@ export async function generateMetadata(
   };
 }
 
-export default async function ProjectPage(props: PageProps<"/projects/[slug]">) {
+export default async function ProjectPage(
+  props: PageProps<"/projects/[slug]">
+) {
   const project = await findBySlug(props);
   const images = await getProjectImages(project.key);
   if (images.kind === "pyramid") {

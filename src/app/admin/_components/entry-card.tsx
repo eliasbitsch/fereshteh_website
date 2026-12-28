@@ -12,15 +12,15 @@ export function EntryCard({
 }) {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-6 px-4 py-10">
-      <div className="flex flex-col gap-6 rounded-xl border bg-card p-6 shadow-sm sm:p-8">
+      <div className="bg-card flex flex-col gap-6 rounded-xl border p-6 shadow-sm sm:p-8">
         <div>
-          <h1 className="font-semibold text-xl tracking-tight">{title}</h1>
-          <p className="mt-1 text-muted-fg text-sm">{siteConfig.name}</p>
+          <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+          <p className="text-muted-fg mt-1 text-sm">{siteConfig.name}</p>
         </div>
         {children}
       </div>
       <Link
-        className="inline-flex items-center justify-center gap-1.5 rounded-md py-2 text-muted-fg text-sm outline-hidden hover:text-fg focus-visible:ring-2 focus-visible:ring-primary"
+        className="text-muted-fg hover:text-fg focus-visible:ring-primary inline-flex items-center justify-center gap-1.5 rounded-md py-2 text-sm outline-hidden focus-visible:ring-2"
         href="/"
       >
         <Icons.ChevronLeft className="size-4" />

@@ -1,19 +1,20 @@
-import { cva, cn, type VariantProps } from "~/lib/cva";
+import type { VariantProps } from "~/lib/cva";
+import { cn, cva } from "~/lib/cva";
 
 export const buttonStyles = cva(
   [
-    "inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium text-sm",
+    "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap select-none",
     "transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-out active:scale-[0.97]",
-    "outline-hidden ring-offset-2 ring-offset-bg focus-visible:ring-2 focus-visible:ring-primary",
+    "ring-offset-bg focus-visible:ring-primary ring-offset-2 outline-hidden focus-visible:ring-2",
     "disabled:cursor-default disabled:opacity-50 disabled:active:scale-100",
   ],
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-fg shadow-sm hover:bg-primary/90",
-        danger: "bg-danger text-danger-fg shadow-sm hover:bg-danger/90",
+        default: "bg-primary text-primary-fg hover:bg-primary/90 shadow-sm",
+        danger: "bg-danger text-danger-fg hover:bg-danger/90 shadow-sm",
         outline:
-          "border border-input bg-bg shadow-xs hover:bg-accent hover:text-accent-fg",
+          "border-input bg-bg hover:bg-accent hover:text-accent-fg border shadow-xs",
         ghost: "hover:bg-accent hover:text-accent-fg",
       },
       size: {

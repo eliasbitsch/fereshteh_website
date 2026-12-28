@@ -10,12 +10,12 @@ const LINK_HOURS = 48;
 const PRIVATE = 0o600;
 
 interface Admin {
+  createdAt: string;
   email: string;
   passwordHash: string;
   /** SHA-256 of the one-time link token, never the token itself. */
   resetToken: string | null;
   resetTokenExpiry: string | null;
-  createdAt: string;
 }
 
 interface Session {
@@ -34,7 +34,8 @@ const sameEmail = (a: string, b: string) =>
 
 const readAdmins = () =>
   readJson<{ admins: Admin[] }>(adminsFile(), { admins: [] }).admins;
-const saveAdmins = (admins: Admin[]) => writeJson(adminsFile(), { admins }, PRIVATE);
+const saveAdmins = (admins: Admin[]) =>
+  writeJson(adminsFile(), { admins }, PRIVATE);
 
 /** Expired entries and entries of the old format (token in plain text) drop out. */
 function readSessions(): Record<string, Session> {

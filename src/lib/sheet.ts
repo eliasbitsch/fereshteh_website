@@ -6,26 +6,26 @@ import type { ProjectImages } from "./projects";
  * sheet, so they stay valid at every zoom.
  */
 export interface Tile {
-  src: string;
+  height: number;
   left: number;
+  src: string;
   top: number;
   width: number;
-  height: number;
 }
 
 export interface Level {
-  /** Width of the whole sheet in picture pixels. */
-  width: number;
   /** Tiles touching the given range (fractions of the sheet height). */
   tiles: (from: number, to: number) => Tile[];
+  /** Width of the whole sheet in picture pixels. */
+  width: number;
 }
 
 export interface Sheet {
-  /** height / width */
-  ratio: number;
+  levels: Level[];
   micro: string | null;
   preview: string | null;
-  levels: Level[];
+  /** height / width */
+  ratio: number;
 }
 
 type Shown = Exclude<ProjectImages, { kind: "none" }>;
@@ -45,7 +45,11 @@ function fromPyramid({
     return {
       width: levelWidth,
       tiles: (from, to) => {
-        const first = clamp(Math.floor((from * height) / m.tileHeight), 0, rows);
+        const first = clamp(
+          Math.floor((from * height) / m.tileHeight),
+          0,
+          rows
+        );
         const last = clamp(Math.ceil((to * height) / m.tileHeight), 0, rows);
         const tiles: Tile[] = [];
         for (let row = first; row < last; row++) {
@@ -112,8 +116,8 @@ export function pickLevel(sheet: Sheet, devicePixels: number): number {
 // -- Placement ----------------------------------------------------------------
 
 export interface Viewport {
-  width: number;
   height: number;
+  width: number;
 }
 
 export interface Rect {
@@ -126,7 +130,10 @@ export const MIN_ZOOM = 0.5;
 
 /** Width at 100 %. The same rule is in globals.css (.sheet). */
 export const fitWidth = (viewport: Viewport) =>
-  Math.min(viewport.width - 2 * gutter(viewport), Math.max(1000, viewport.width / 2));
+  Math.min(
+    viewport.width - 2 * gutter(viewport),
+    Math.max(1000, viewport.width / 2)
+  );
 
 export const gutter = (viewport: Viewport) => (viewport.width < 640 ? 0 : 24);
 

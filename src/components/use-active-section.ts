@@ -25,7 +25,7 @@ export function useActiveSection(ids: readonly string[]): string {
       { rootMargin: "0% 0% -70% 0%" }
     );
     for (const id of ids) {
-      const element = document.getElementById(id);
+      const element = document.querySelector(`#${id}`);
       if (element) {
         observer.observe(element);
       }

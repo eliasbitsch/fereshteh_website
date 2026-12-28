@@ -139,7 +139,7 @@ export function ProjectsView({ uploads }: ProjectsViewProps) {
             )}
           </SortableList>
         ) : (
-          <p className="py-6 text-center text-muted-fg text-sm">
+          <p className="text-muted-fg py-6 text-center text-sm">
             No projects yet. The section is hidden on the website until you add
             the first one.
           </p>
@@ -159,7 +159,7 @@ export function ProjectsView({ uploads }: ProjectsViewProps) {
               >
                 <div className="min-w-0">
                   <p className="truncate text-sm">{title}</p>
-                  <p className="text-[0.8125rem] text-muted-fg">
+                  <p className="text-muted-fg text-[0.8125rem]">
                     Deleted on{" "}
                     {new Date(deletedAt).toLocaleDateString("en-GB", {
                       day: "numeric",

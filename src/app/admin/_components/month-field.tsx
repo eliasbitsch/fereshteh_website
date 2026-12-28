@@ -1,15 +1,15 @@
 "use client";
 
+import { useId } from "react";
 import { cx } from "~/lib/cva";
 import { inputStyles } from "./field";
-import { useId } from "react";
 
 interface MonthFieldProps {
+  error?: string;
   label: string;
+  onChange: (value: string) => void;
   /** YYYY-MM-DD */
   value: string;
-  onChange: (value: string) => void;
-  error?: string;
 }
 
 const months = Array.from({ length: 12 }, (_, index) =>
@@ -31,11 +31,14 @@ export function MonthField({ label, value, onChange, error }: MonthFieldProps) {
   const shared = {
     "aria-describedby": error ? `${id}-error` : undefined,
     "aria-invalid": error ? true : undefined,
-    className: cx(inputStyles, "h-[2.375rem] cursor-pointer max-sm:h-[2.625rem]"),
+    className: cx(
+      inputStyles,
+      "h-[2.375rem] cursor-pointer max-sm:h-[2.625rem]"
+    ),
   } as const;
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-1.5 font-medium text-sm">{label}</legend>
+      <legend className="mb-1.5 text-sm font-medium">{label}</legend>
       <div className="grid grid-cols-[3fr_2fr] gap-2">
         <select
           {...shared}
@@ -61,7 +64,7 @@ export function MonthField({ label, value, onChange, error }: MonthFieldProps) {
         </select>
       </div>
       {error ? (
-        <p className="mt-1.5 text-[0.8125rem] text-danger" id={`${id}-error`}>
+        <p className="text-danger mt-1.5 text-[0.8125rem]" id={`${id}-error`}>
           {error}
         </p>
       ) : null}

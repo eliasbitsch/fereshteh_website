@@ -109,7 +109,7 @@ function Portrait() {
     <div className="flex flex-col items-center gap-5 sm:flex-row">
       <Image
         alt="Current portrait"
-        className="aspect-[294/359] w-24 shrink-0 rounded-full bg-muted object-cover"
+        className="bg-muted aspect-[294/359] w-24 shrink-0 rounded-full object-cover"
         height={359}
         quality={85}
         sizes="96px"
@@ -146,10 +146,10 @@ function Resume() {
     <div className="flex flex-col gap-3 border-t pt-5">
       {resume ? (
         <div className="flex flex-wrap items-center gap-3">
-          <Icons.File className="size-5 shrink-0 text-muted-fg" />
+          <Icons.File className="text-muted-fg size-5 shrink-0" />
           <div className="min-w-0 flex-1">
-            <p className="truncate font-medium text-sm">Your resume</p>
-            <p className="text-[0.8125rem] text-muted-fg">
+            <p className="truncate text-sm font-medium">Your resume</p>
+            <p className="text-muted-fg text-[0.8125rem]">
               PDF, {formatBytes(resume.bytes)}
             </p>
           </div>
@@ -187,10 +187,13 @@ function UploadProgress({
 }) {
   return value === null ? null : (
     <div className="mt-3" role="status">
-      <p className="mb-1.5 text-[0.8125rem] text-muted-fg tabular-nums">
+      <p className="text-muted-fg mb-1.5 text-[0.8125rem] tabular-nums">
         {value < 1 ? `Uploading ${Math.round(value * 100)}%` : "Saving…"}
       </p>
-      <Progress label={`${label} upload`} value={value < 1 ? value : undefined} />
+      <Progress
+        label={`${label} upload`}
+        value={value < 1 ? value : undefined}
+      />
     </div>
   );
 }

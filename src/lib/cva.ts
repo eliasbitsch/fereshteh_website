@@ -1,7 +1,5 @@
-import {
-  cva as createVariants,
-  type VariantProps,
-} from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
+import { cva as createVariants } from "class-variance-authority";
 import { twMerge } from "tailwind-merge";
 
 type ClassValue = string | false | null | undefined;

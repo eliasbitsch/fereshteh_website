@@ -11,31 +11,34 @@ import {
 import { contentChangesSchema } from "~/lib/content";
 import { useAdmin } from "./admin-store";
 import { messageOf } from "./api";
-import { type FieldPath, fields, readField, writeFields } from "./fields";
+import type { FieldPath } from "./fields";
+import { fields, readField, writeFields } from "./fields";
 
 interface Edit {
-  value: string;
   /** Saved text when the editing began, to notice changes made elsewhere. */
   base: string;
+  value: string;
 }
 type Edits = Partial<Record<FieldPath, Edit>>;
 
 interface TextEdits {
-  value: (path: FieldPath) => string;
   change: (path: FieldPath, value: string) => void;
-  errors: Partial<Record<FieldPath, string>>;
-  count: number;
-  isSaving: boolean;
-  /** Message when the last attempt failed. */
-  failure: string | null;
   /** Fields somebody changed in another window in the meantime. */
   conflicts: FieldPath[];
-  keepMine: () => void;
-  useOther: () => void;
-  /** Returns the first field that needs attention, if any. */
-  save: () => Promise<FieldPath | null>;
+  count: number;
   /** Drops all edits; the returned function brings them back. */
   discard: () => () => void;
+  errors: Partial<Record<FieldPath, string>>;
+  /** Message when the last attempt failed. */
+  failure: string | null;
+  /** False while the page is still starting; typing would get lost. */
+  isReady: boolean;
+  isSaving: boolean;
+  keepMine: () => void;
+  /** Returns the first field that needs attention, if any. */
+  save: () => Promise<FieldPath | null>;
+  useOther: () => void;
+  value: (path: FieldPath) => string;
 }
 
 const STORAGE = "admin-text-edits";
@@ -93,16 +96,20 @@ export function TextEditsProvider({ children }: { children: React.ReactNode }) {
   const [conflicts, setConflicts] = useState<FieldPath[]>([]);
   const [failure, setFailure] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isReady, setIsReady] = useState(false);
 
-  const update = useCallback((change: (old: Edits) => Edits) => {
+  const update = useCallback((edit: (old: Edits) => Edits) => {
     setEdits((old) => {
-      const next = change(old);
+      const next = edit(old);
       store(next);
       return next;
     });
   }, []);
 
-  useEffect(() => setEdits(readStored()), []);
+  useEffect(() => {
+    setEdits(readStored());
+    setIsReady(true);
+  }, []);
 
   const change = useCallback(
     (path: FieldPath, value: string) => {
@@ -212,6 +219,7 @@ export function TextEditsProvider({ children }: { children: React.ReactNode }) {
       change,
       errors,
       count,
+      isReady,
       isSaving,
       failure: count > 0 ? failure : null,
       conflicts,
@@ -226,6 +234,7 @@ export function TextEditsProvider({ children }: { children: React.ReactNode }) {
       change,
       errors,
       count,
+      isReady,
       isSaving,
       failure,
       conflicts,

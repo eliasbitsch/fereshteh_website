@@ -10,16 +10,20 @@ const UNSAFE = /<script|<foreignObject|\son\w+\s*=|javascript:|<!ENTITY/i;
 
 export const PUT = adminRoute((request) => {
   const target = publicDir("documents", "icons", "icon.svg");
-  return receiveFile(request, { target, limit: MAX_ICON_BYTES }, async (path) => {
-    const svg = await readFile(path, "utf-8");
-    if (!/<svg[\s>]/i.test(svg)) {
-      throw new HttpError(415, "Please choose an SVG file");
+  return receiveFile(
+    request,
+    { target, limit: MAX_ICON_BYTES },
+    async (path) => {
+      const svg = await readFile(path, "utf-8");
+      if (!/<svg[\s>]/i.test(svg)) {
+        throw new HttpError(415, "Please choose an SVG file");
+      }
+      if (UNSAFE.test(svg)) {
+        throw new HttpError(415, "This SVG contains scripts and was not saved");
+      }
+      const name = `skill-${randomBytes(6).toString("hex")}.svg`;
+      writeFileAtomic(publicDir("documents", "icons", name), svg);
+      return { iconPath: `/icons/${name}` };
     }
-    if (UNSAFE.test(svg)) {
-      throw new HttpError(415, "This SVG contains scripts and was not saved");
-    }
-    const name = `skill-${randomBytes(6).toString("hex")}.svg`;
-    writeFileAtomic(publicDir("documents", "icons", name), svg);
-    return { iconPath: `/icons/${name}` };
-  });
+  );
 });

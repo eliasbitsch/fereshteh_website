@@ -7,7 +7,7 @@ import { siteConfig } from "~/config/site";
  */
 export function Analytics() {
   const { env } = process;
-  const id = env.UMAMI_WEBSITE_ID ?? env["NEXT_PUBLIC_UMAMI_WEBSITE_ID"];
+  const id = env.UMAMI_WEBSITE_ID ?? env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
   return id ? (
     <Script
       data-website-id={id}

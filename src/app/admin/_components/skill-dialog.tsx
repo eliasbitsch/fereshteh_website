@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { SkillMark } from "~/components/skill-mark";
 import { Icons } from "~/components/icons";
+import { SkillMark } from "~/components/skill-mark";
 import { Button } from "~/components/ui/button";
 import { Modal } from "~/components/ui/modal";
 import { detectSkillIcon } from "~/config/skill-icons";
-import { type Skill, skillSchema } from "~/lib/content";
+import type { Skill } from "~/lib/content";
+import { skillSchema } from "~/lib/content";
 import { messageOf, upload } from "../_lib/api";
 import { useUnloadGuard } from "../_lib/use-unload-guard";
 import { DropArea } from "./drop-area";
@@ -15,10 +16,10 @@ import { FormError } from "./form-error";
 import { IconPicker } from "./icon-picker";
 
 interface SkillDialogProps {
+  onClosed: () => void;
+  onSave: (skill: Skill) => Promise<void>;
   /** null adds a new skill */
   skill: Skill | null;
-  onSave: (skill: Skill) => Promise<void>;
-  onClosed: () => void;
 }
 
 const empty: Skill = { name: "", icon: "", url: "" };
@@ -137,7 +138,10 @@ export function SkillDialog({ skill, onSave, onClosed }: SkillDialogProps) {
               />
             )}
           </Field>
-          <SkillMark className="mb-0.5 size-9 self-start mt-6.5" skill={draft} />
+          <SkillMark
+            className="mt-6.5 mb-0.5 size-9 self-start"
+            skill={draft}
+          />
         </div>
         <Field
           error={errors.url}

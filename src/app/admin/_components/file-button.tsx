@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import { Button, type ButtonProps } from "~/components/ui/button";
+import type { ButtonProps } from "~/components/ui/button";
+import { Button } from "~/components/ui/button";
 
 interface FileButtonProps extends Omit<ButtonProps, "onClick"> {
   accept: string;

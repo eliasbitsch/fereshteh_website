@@ -3,8 +3,8 @@ import type { Skill } from "~/lib/content";
 import { cx } from "~/lib/cva";
 
 interface SkillMarkProps {
-  skill: Skill;
   className?: string;
+  skill: Skill;
 }
 
 /** Icon of a skill: own SVG, icon from the list, or the first two letters. */

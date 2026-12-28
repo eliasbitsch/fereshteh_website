@@ -3,8 +3,8 @@ import { readJson, writeJson } from "./json-store";
 import { dataFile, list, publicDir } from "./paths";
 
 export interface ProjectMetadata {
-  title?: string;
   subtitle?: string;
+  title?: string;
 }
 
 const metadataFile = () => dataFile("projects-metadata.json");
@@ -16,18 +16,24 @@ export const readMetadata = () =>
 export const writeMetadata = (metadata: Record<string, ProjectMetadata>) =>
   writeJson(metadataFile(), metadata);
 
+export function forgetMetadata(key: string): void {
+  const { [key]: old, ...others } = readMetadata();
+  if (old) {
+    writeMetadata(others);
+  }
+}
+
 export const readOrder = () =>
   readJson<{ order?: string[] }>(orderFile(), {}).order ?? [];
 
-export const saveOrder = (order: string[]) =>
-  writeJson(orderFile(), { order });
+export const saveOrder = (order: string[]) => writeJson(orderFile(), { order });
 
 /** PDF names without extension. "*.web.pdf" are leftovers of an old optimizer. */
 export function projectKeys(): string[] {
   return list(publicDir("projects"))
-    .filter((f) => /\.pdf$/i.test(f) && !/\.web\.pdf$/i.test(f))
+    .filter((f) => /\.pdf$/iu.test(f) && !/\.web\.pdf$/iu.test(f))
     .filter((f) => !f.startsWith("."))
-    .map((f) => f.replace(/\.pdf$/i, ""));
+    .map((f) => f.replace(/\.pdf$/iu, ""));
 }
 
 export function pdfFile(key: string): string {
@@ -43,7 +49,7 @@ export function pdfFile(key: string): string {
  */
 export function fileNames(key: string, title?: string): string[] {
   const names = [key, normalizeProjectFilename(key)];
-  names.push(normalizeProjectFilename(key).replace(/-\d+$/, ""));
+  names.push(normalizeProjectFilename(key).replace(/-\d+$/u, ""));
   if (title) {
     names.push(title, normalizeProjectFilename(title));
   }

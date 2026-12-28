@@ -7,9 +7,9 @@ import type { ProjectUpload } from "../_lib/use-project-uploads";
 import { Progress } from "./progress";
 
 interface UploadRowProps {
-  upload: ProjectUpload;
   onCancel: () => void;
   onRetry: (target?: string) => void;
+  upload: ProjectUpload;
 }
 
 /** One PDF on its way to the server. */
@@ -17,17 +17,17 @@ export function UploadRow({ upload, onCancel, onRetry }: UploadRowProps) {
   const { file, state, progress, error, existing } = upload;
   const percent = Math.round(progress * 100);
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border bg-bg p-3">
-      <Icons.File className="size-5 shrink-0 text-muted-fg" />
+    <li className="bg-bg flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border p-3">
+      <Icons.File className="text-muted-fg size-5 shrink-0" />
       <div className="min-w-0 flex-1 basis-48">
-        <p className="truncate font-medium text-sm">{file.name}</p>
+        <p className="truncate text-sm font-medium">{file.name}</p>
         {state === "failed" ? (
-          <p className="mt-0.5 text-[0.8125rem] text-danger" role="alert">
+          <p className="text-danger mt-0.5 text-[0.8125rem]" role="alert">
             {error}
           </p>
         ) : (
           <>
-            <p className="mt-0.5 mb-2 text-[0.8125rem] text-muted-fg tabular-nums">
+            <p className="text-muted-fg mt-0.5 mb-2 text-[0.8125rem] tabular-nums">
               {state === "waiting"
                 ? "Waiting"
                 : `Uploading ${percent}% of ${formatBytes(file.size)}`}
@@ -39,7 +39,11 @@ export function UploadRow({ upload, onCancel, onRetry }: UploadRowProps) {
       {state === "failed" ? (
         <div className="flex gap-2">
           {existing ? (
-            <Button onClick={() => onRetry(existing)} size="sm" variant="outline">
+            <Button
+              onClick={() => onRetry(existing)}
+              size="sm"
+              variant="outline"
+            >
               Replace its PDF
             </Button>
           ) : (

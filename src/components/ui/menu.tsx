@@ -6,20 +6,20 @@ import { cx } from "~/lib/cva";
 import { buttonStyles } from "./button";
 
 export interface MenuItem {
-  label: string;
   Icon: IconComponent;
-  onSelect: () => void;
-  isDanger?: boolean;
-  isDisabled?: boolean;
   /** For choices: shows which one is active. */
   isCurrent?: boolean;
+  isDanger?: boolean;
+  isDisabled?: boolean;
+  label: string;
+  onSelect: () => void;
   trailing?: React.ReactNode;
 }
 
 interface MenuProps {
+  items: MenuItem[];
   label: string;
   trigger: React.ReactNode;
-  items: MenuItem[];
 }
 
 const GAP = 6;
@@ -101,6 +101,7 @@ export function Menu({ label, trigger, items }: MenuProps) {
         role="menu"
       >
         {items.map(({ label: name, Icon, onSelect, ...item }) => (
+          // biome-ignore lint/a11y/useAriaPropsSupportedByRole: only set for menuitemradio
           <button
             aria-checked={item.isCurrent}
             className={cx(

@@ -1,8 +1,14 @@
 import { existsSync, renameSync, statSync } from "node:fs";
-import sharp, { type Region } from "sharp";
+import type { Region } from "sharp";
+import sharp from "sharp";
 import { writeFileAtomic } from "./json-store";
 import { list, publicDir } from "./paths";
-import { fileNames, imageFolder, projectKeys, readTitle } from "./project-files";
+import {
+  fileNames,
+  imageFolder,
+  projectKeys,
+  readTitle,
+} from "./project-files";
 import { listTrash, moveToTrash } from "./trash";
 
 const FOLDER = "projects-thumbnails";
@@ -64,10 +70,10 @@ export async function prepareCards(): Promise<void> {
 
 /** Visible part of the picture, as fractions of its width and height. */
 export interface Crop {
+  height: number;
+  width: number;
   x: number;
   y: number;
-  width: number;
-  height: number;
 }
 
 function toRegion(crop: Crop, width: number, height: number): Region {

@@ -1,19 +1,18 @@
 {
   "name": "fereshteh-website",
-  "packageManager": "bun@1.5.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun --bun next dev",
+    "admin:link": "bun scripts/admin-link.ts",
     "build": "next build",
-    "start": "bun .next/standalone/server.js",
+    "dev": "bun --bun next dev",
     "lint": "biome check",
     "lint:fix": "biome check --write",
-    "type-check": "next typegen && tsc --noEmit",
+    "start": "bun .next/standalone/server.js",
     "test": "bun --bun vitest run",
-    "test:watch": "bun --bun vitest",
     "test:e2e": "playwright test",
-    "admin:link": "bun scripts/admin-link.ts"
+    "test:watch": "bun --bun vitest",
+    "type-check": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -50,5 +49,6 @@
     "ultracite": "^8.4.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
-  }
+  },
+  "packageManager": "bun@1.5.0"
 }

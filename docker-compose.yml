@@ -2,6 +2,7 @@ services:
   fereshteh-website:
     image: fereshteh-website:latest
     container_name: fereshteh-website
+    init: true
     restart: unless-stopped
     deploy:
       resources:
@@ -25,7 +26,11 @@ services:
       - ./src/content/data:/app/src/content/data
     labels:
       - traefik.enable=true
-      - traefik.http.routers.fereshteh-website.rule=Host(`fereshteh-hosseini.com`)
+      - traefik.http.routers.fereshteh-website.rule=Host(`fereshteh-hosseini.com`) || Host(`www.fereshteh-hosseini.com`)
+      - traefik.http.routers.fereshteh-website.middlewares=fereshteh-www
+      - traefik.http.middlewares.fereshteh-www.redirectregex.regex=^https://www\.(.+)
+      - traefik.http.middlewares.fereshteh-www.redirectregex.replacement=https://$${1}
+      - traefik.http.middlewares.fereshteh-www.redirectregex.permanent=true
       - traefik.http.routers.fereshteh-website.entrypoints=websecure
       - traefik.http.routers.fereshteh-website.tls.certresolver=letsencrypt
       - traefik.http.services.fereshteh-website.loadbalancer.server.port=3000
@@ -59,7 +64,7 @@ services:
       -c wal_buffers=1MB
 
   umami:
-    image: ghcr.io/umami-software/umami:postgresql-v2.20.2
+    image: ghcr.io/umami-software/umami:3.5.1
     container_name: umami
     restart: unless-stopped
     environment:

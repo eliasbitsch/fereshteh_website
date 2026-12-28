@@ -1,13 +1,12 @@
 import { existsSync, readdirSync, renameSync, rmSync } from "node:fs";
 import { basename, join } from "node:path";
-import {
-  type LegacyTile,
-  type Manifest,
-  manifestSchema,
-  normalizeProjectFilename,
-  type Project,
-  type ProjectImages,
+import type {
+  LegacyTile,
+  Manifest,
+  Project,
+  ProjectImages,
 } from "~/lib/projects";
+import { manifestSchema, normalizeProjectFilename } from "~/lib/projects";
 import { findCover, removeCovers, restoreCovers } from "./covers";
 import { imageSize } from "./image-size";
 import { readJson } from "./json-store";
@@ -26,7 +25,7 @@ import {
 import { emptyOldTrash, listTrash, moveToTrash } from "./trash";
 
 const escapeRegExp = (value: string) =>
-  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  value.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
 
 // -- Page images --------------------------------------------------------------
 
@@ -150,7 +149,9 @@ export function restoreProject(key: string): void {
     return;
   }
   const wanted = `${key}.pdf`.toLowerCase();
-  const pdf = listTrash("projects").find((f) => f.name.toLowerCase() === wanted);
+  const pdf = listTrash("projects").find(
+    (f) => f.name.toLowerCase() === wanted
+  );
   if (!pdf) {
     throw new ProjectError("The project is no longer in the trash");
   }
@@ -159,16 +160,16 @@ export function restoreProject(key: string): void {
 }
 
 export interface DeletedProject {
+  deletedAt: number;
   key: string;
   title: string;
-  deletedAt: number;
 }
 
 export function listDeleted(): DeletedProject[] {
   const seen = new Set(projectKeys());
   const deleted: DeletedProject[] = [];
   for (const { name, deletedAt } of listTrash("projects")) {
-    const key = name.replace(/\.pdf$/i, "");
+    const key = name.replace(/\.pdf$/iu, "");
     // The trash also holds replaced PDFs; only the newest one counts.
     if (!seen.has(key)) {
       seen.add(key);

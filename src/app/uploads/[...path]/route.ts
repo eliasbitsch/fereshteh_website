@@ -37,7 +37,7 @@ function resolvePath(parts: string[]): string | null {
   const type = TYPES[extname(rest.at(-1) ?? "").toLowerCase()];
   // Hidden names are temporary uploads and the trash.
   const isSafe = rest.every(
-    (p) => p && !p.startsWith(".") && !/[\\/\0]/.test(p)
+    (p) => p && !p.startsWith(".") && !/[\\/\0]/u.test(p)
   );
   if (!(folder && FOLDERS.has(folder) && type && isSafe)) {
     return null;
@@ -50,10 +50,10 @@ function resolvePath(parts: string[]): string | null {
 /** Tiles live in a folder named after their content; covers carry a version. */
 const isVersioned = (request: Request, parts: string[]) =>
   (parts[0] === "projects-jpg" && parts.length > 2) ||
-  /[?&]v=/.test(request.url);
+  /[?&]v=/u.test(request.url);
 
 function parseRange(header: string | null, size: number) {
-  const match = /^bytes=(\d*)-(\d*)$/.exec(header ?? "");
+  const match = /^bytes=(\d*)-(\d*)$/u.exec(header ?? "");
   if (!(match && (match[1] || match[2]))) {
     return null;
   }
@@ -70,7 +70,9 @@ export async function GET(
 ) {
   const { path: parts } = await params;
   const path = resolvePath(parts);
-  const info = path ? await stat(/*turbopackIgnore: true*/ path).catch(() => null) : null;
+  const info = path
+    ? await stat(/*turbopackIgnore: true*/ path).catch(() => null)
+    : null;
   if (!(path && info?.isFile())) {
     return notFound();
   }
@@ -83,7 +85,10 @@ export async function GET(
     ETag: etag,
   });
   if (path.toLowerCase().endsWith(".svg")) {
-    headers.set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox");
+    headers.set(
+      "Content-Security-Policy",
+      "default-src 'none'; style-src 'unsafe-inline'; sandbox"
+    );
   }
   if (request.headers.get("if-none-match") === etag) {
     return new Response(null, { status: 304, headers });

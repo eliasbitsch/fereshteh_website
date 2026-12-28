@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createSandbox, type Sandbox } from "../helpers";
+import type { Sandbox } from "../helpers";
+import { createSandbox } from "../helpers";
 
 const ADMINS = "src/content/data/admins.json";
 const SESSIONS = "src/content/data/sessions.json";

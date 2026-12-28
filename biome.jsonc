@@ -1,12 +1,27 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "extends": ["ultracite/core", "ultracite/react", "ultracite/next"],
+  "extends": [
+    "ultracite/biome/core",
+    "ultracite/biome/react",
+    "ultracite/biome/next"
+  ],
   "vcs": {
     "enabled": true,
     "clientKind": "git",
     "useIgnoreFile": true,
     "defaultBranch": "main"
   },
+  // Fereshteh's content and generated data stay exactly as they are.
+  "files": {
+    "includes": [
+      "!public",
+      "!src/content",
+      "!src/config/skill-icons.data.json",
+      "!**/*.md",
+      "!**/*.yml"
+    ]
+  },
+  "javascript": { "globals": ["Bun"] },
   "css": {
     "formatter": {
       "enabled": true
@@ -35,14 +50,18 @@
             "ignoreRestSiblings": true
           }
         },
-        "useImageSize": "off"
+        "useImageSize": "off",
+        "noComponentHookFactories": "off"
       },
       "complexity": {
         "noExcessiveCognitiveComplexity": "off",
-        "noCommaOperator": "off"
+        "noCommaOperator": "off",
+        "noUselessFragments": "off"
       },
       "performance": {
         "noBarrelFile": "off",
+        "noAccumulatingSpread": "off",
+        "noAwaitInLoops": "off",
         "noNamespaceImport": "off",
         "noImgElement": "off",
         "useTopLevelRegex": "off"
@@ -53,6 +72,10 @@
       "style": {
         "noDefaultExport": "error",
         "noNonNullAssertion": "off",
+        "noIncrementDecrement": "off",
+        "useErrorCause": "off",
+        "useNamedCaptureGroup": "off",
+        "useUnicodeRegex": "off",
         "noExportedImports": "off",
         "noNestedTernary": "off",
         "useConsistentTypeDefinitions": {
@@ -70,19 +93,9 @@
         "noExplicitAny": "off",
         "useAwait": "off",
         "useIterableCallbackReturn": "off",
-        "noTsIgnore": "off"
-      },
-      "nursery": {
-        "noShadow": "off",
+        "noTsIgnore": "off",
         "noLeakedRender": "off",
-        "noIncrementDecrement": "off",
-        "useSortedClasses": {
-          "fix": "safe",
-          "level": "error",
-          "options": {
-            "functions": ["cva", "cx", "cn"]
-          }
-        }
+        "noUnnecessaryConditions": "off"
       }
     }
   },
@@ -103,7 +116,6 @@
         "src/app/**/twitter-image.tsx",
         "src/app/**/robots.ts",
         "src/app/**/sitemap.ts",
-        "src/middleware.ts",
         "*.config.js",
         "*.config.mjs",
         "*.config.ts"
@@ -129,11 +141,15 @@
           }
         }
       }
+    },
+    {
+      "includes": [
+        "scripts/**",
+        "tests/**",
+        "src/instrumentation.ts",
+        "src/server/**"
+      ],
+      "linter": { "rules": { "suspicious": { "noConsole": "off" } } }
     }
   ]
-  // "javascript": {
-  //   "globals": [
-  //     "React"
-  //   ]
-  // }
 }

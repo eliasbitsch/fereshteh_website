@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 
 interface TooltipProps {
-  label: string;
   children: React.ReactNode;
   className?: string;
+  label: string;
 }
 
 /**
@@ -58,7 +58,7 @@ export function Tooltip({ label, children, className }: TooltipProps) {
       {children}
       <span
         aria-hidden="true"
-        className="tooltip pointer-events-none fixed m-0 rounded-lg border bg-popover px-3 py-1.5 text-popover-fg text-sm shadow-sm"
+        className="tooltip bg-popover text-popover-fg pointer-events-none fixed m-0 rounded-lg border px-3 py-1.5 text-sm shadow-sm"
         popover="manual"
         ref={bubble}
       >

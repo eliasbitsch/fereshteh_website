@@ -11,8 +11,8 @@ import { Field, inputStyles } from "./field";
 import { FormError } from "./form-error";
 
 interface ProjectDialogProps {
-  project: AdminProject;
   onClosed: () => void;
+  project: AdminProject;
 }
 
 export function ProjectDialog({ project, onClosed }: ProjectDialogProps) {

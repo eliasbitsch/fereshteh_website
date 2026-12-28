@@ -14,10 +14,7 @@ export class HttpError extends Error {
   }
 }
 
-type Handler<P> = (
-  request: Request,
-  params: P
-) => unknown | Promise<unknown>;
+type Handler<P> = (request: Request, params: P) => unknown | Promise<unknown>;
 
 interface Context<P> {
   params: Promise<P>;

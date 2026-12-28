@@ -17,7 +17,7 @@ export function PasswordInput(props: React.ComponentProps<"input">) {
       <button
         aria-label={isVisible ? "Hide password" : "Show password"}
         aria-pressed={isVisible}
-        className="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-md text-muted-fg outline-hidden hover:text-fg focus-visible:ring-2 focus-visible:ring-primary"
+        className="text-muted-fg hover:text-fg focus-visible:ring-primary absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-md outline-hidden focus-visible:ring-2"
         onClick={() => setIsVisible(!isVisible)}
         type="button"
       >

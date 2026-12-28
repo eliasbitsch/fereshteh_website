@@ -5,11 +5,11 @@ import { Icons } from "~/components/icons";
 import { Field, inputStyles } from "./field";
 
 interface TagInputProps {
-  label: string;
-  hint: string;
-  tags: string[];
-  onChange: (tags: string[]) => void;
   error?: string;
+  hint: string;
+  label: string;
+  onChange: (tags: string[]) => void;
+  tags: string[];
 }
 
 /** Words as chips. Enter, comma or leaving the field adds what was typed. */
@@ -41,13 +41,13 @@ export function TagInput({
             <ul className="mb-2 flex flex-wrap gap-1.5">
               {tags.map((tag) => (
                 <li
-                  className="flex max-w-full items-center rounded-md border bg-secondary pl-2.5 text-secondary-fg text-sm"
+                  className="bg-secondary text-secondary-fg flex max-w-full items-center rounded-md border pl-2.5 text-sm"
                   key={tag}
                 >
                   <span className="truncate">{tag}</span>
                   <button
                     aria-label={`Remove ${tag}`}
-                    className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-fg outline-hidden hover:text-fg focus-visible:ring-2 focus-visible:ring-primary"
+                    className="text-muted-fg hover:text-fg focus-visible:ring-primary flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md outline-hidden focus-visible:ring-2"
                     onClick={() => onChange(tags.filter((t) => t !== tag))}
                     type="button"
                   >

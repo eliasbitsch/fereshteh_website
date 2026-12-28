@@ -26,7 +26,7 @@ export function SiteFooter() {
           </Tooltip>
         ))}
       </div>
-      <p className="text-center text-muted-fg text-sm">
+      <p className="text-muted-fg text-center text-sm">
         © {new Date().getFullYear()} by {site.name || siteConfig.name}. All
         rights reserved.
       </p>

@@ -30,11 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body>
-        <ThemeProvider
-          attribute="class"
-          disableTransitionOnChange
-          enableSystem
-        >
+        <ThemeProvider attribute="class" disableTransitionOnChange enableSystem>
           {children}
         </ThemeProvider>
       </body>

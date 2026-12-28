@@ -2,25 +2,23 @@
 
 import { Icons } from "~/components/icons";
 import { Button } from "~/components/ui/button";
-import { Menu, type MenuItem } from "~/components/ui/menu";
-import {
-  type AdminProject,
-  formatBytes,
-  projectHref,
-} from "~/lib/projects";
+import type { MenuItem } from "~/components/ui/menu";
+import { Menu } from "~/components/ui/menu";
+import type { AdminProject } from "~/lib/projects";
+import { formatBytes, projectHref } from "~/lib/projects";
 import { useFileDrop } from "../_lib/use-file-drop";
 import { Progress } from "./progress";
 
 interface ProjectRowProps {
-  project: AdminProject;
   handle: React.ReactNode;
   moves: MenuItem[];
-  onEdit: () => void;
   onCover: () => void;
-  onReplace: () => void;
   onDelete: () => void;
-  onRetry: () => void;
+  onEdit: () => void;
   onFiles: (files: File[]) => void;
+  onReplace: () => void;
+  onRetry: () => void;
+  project: AdminProject;
 }
 
 export function ProjectRow({
@@ -46,7 +44,7 @@ export function ProjectRow({
       <div className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pr-1.5 sm:gap-4">
         <button
           aria-label={`Change cover picture of ${title}`}
-          className="group relative aspect-video w-20 shrink-0 cursor-pointer overflow-hidden rounded-md bg-muted outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:w-28"
+          className="group bg-muted focus-visible:ring-primary focus-visible:ring-offset-bg relative aspect-video w-20 shrink-0 cursor-pointer overflow-hidden rounded-md outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 sm:w-28"
           onClick={onCover}
           type="button"
         >
@@ -58,7 +56,7 @@ export function ProjectRow({
               src={coverPath}
             />
           ) : (
-            <span className="flex size-full items-center justify-center text-muted-fg">
+            <span className="text-muted-fg flex size-full items-center justify-center">
               <Icons.Image className="size-5" />
             </span>
           )}
@@ -67,9 +65,9 @@ export function ProjectRow({
           </span>
         </button>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-medium text-sm">{title}</p>
+          <p className="truncate text-sm font-medium">{title}</p>
           {subtitle ? (
-            <p className="truncate text-[0.8125rem] text-muted-fg">
+            <p className="text-muted-fg truncate text-[0.8125rem]">
               {subtitle}
             </p>
           ) : null}
@@ -111,7 +109,7 @@ export function ProjectRow({
         />
       </div>
       {isOver ? (
-        <p className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-lg bg-bg/90 font-medium text-sm">
+        <p className="bg-bg/90 pointer-events-none absolute inset-0 flex items-center justify-center rounded-lg text-sm font-medium">
           Drop a PDF to replace it, or a picture as the new cover
         </p>
       ) : null}
@@ -126,17 +124,17 @@ function Status({
   const { state } = conversion;
   if (state === "ready") {
     return (
-      <p className="mt-0.5 text-[0.8125rem] text-muted-fg">
+      <p className="text-muted-fg mt-0.5 text-[0.8125rem]">
         PDF, {formatBytes(pdfBytes)}
       </p>
     );
   }
   if (state === "error") {
     return (
-      <p className="mt-0.5 text-[0.8125rem] text-danger" role="alert">
+      <p className="text-danger mt-0.5 text-[0.8125rem]" role="alert">
         {conversion.message}.{" "}
         <button
-          className="cursor-pointer rounded-sm font-medium underline underline-offset-2 outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+          className="focus-visible:ring-primary cursor-pointer rounded-sm font-medium underline underline-offset-2 outline-hidden focus-visible:ring-2"
           onClick={onRetry}
           type="button"
         >
@@ -149,7 +147,7 @@ function Status({
   const value = isRunning ? conversion.done / conversion.total : undefined;
   return (
     <div className="mt-1.5 max-w-72">
-      <p className="mb-1.5 text-[0.8125rem] text-muted-fg tabular-nums">
+      <p className="text-muted-fg mb-1.5 text-[0.8125rem] tabular-nums">
         {value === undefined
           ? "Waiting to prepare the pages"
           : `Preparing the pages, ${Math.round(value * 100)}%`}

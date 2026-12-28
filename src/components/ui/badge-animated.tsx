@@ -6,19 +6,16 @@ export function BadgeAnimated({
   ...props
 }: React.ComponentProps<"span">) {
   return (
-    <span className="relative inline-grid w-max overflow-hidden rounded-full bg-border px-3 py-1">
+    <span className="bg-border relative inline-grid w-max overflow-hidden rounded-full px-3 py-1">
       <span
         aria-hidden="true"
-        className="absolute inset-0 animate-flip overflow-hidden rounded-full [mask:linear-gradient(white,transparent_50%)] before:absolute before:aspect-square before:w-[200%] before:animate-rotate before:bg-[conic-gradient(from_0deg,transparent_0_340deg,white_360deg)] before:content-[''] before:[inset:0_auto_auto_50%] before:[translate:-50%_-15%] motion-reduce:hidden"
+        className="animate-flip before:animate-rotate absolute inset-0 overflow-hidden rounded-full [mask:linear-gradient(white,transparent_50%)] before:absolute before:[inset:0_auto_auto_50%] before:aspect-square before:w-[200%] before:[translate:-50%_-15%] before:bg-[conic-gradient(from_0deg,transparent_0_340deg,white_360deg)] before:content-[''] motion-reduce:hidden"
       />
       <span
         aria-hidden="true"
-        className="absolute inset-px rounded-full bg-bg"
+        className="bg-bg absolute inset-px rounded-full"
       />
-      <span
-        {...props}
-        className={cn("z-10 font-medium text-xs", className)}
-      />
+      <span {...props} className={cn("z-10 text-xs font-medium", className)} />
     </span>
   );
 }

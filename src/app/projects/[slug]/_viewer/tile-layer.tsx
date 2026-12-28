@@ -6,9 +6,9 @@ import type { Range } from "./use-visible-range";
 
 interface TileLayerProps {
   level: Level;
-  range: Range | null;
   /** Everything in the window is shown at this resolution. */
   onComplete: () => void;
+  range: Range | null;
 }
 
 /** After this time finished tiles appear even if others are still loading. */
@@ -40,6 +40,7 @@ export function TileLayer({ level, range, onComplete }: TileLayerProps) {
   );
 
   const waitingSince = useRef<number | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: onComplete is a plain callback
   useEffect(() => {
     if (visible.length === 0) {
       return;
@@ -71,7 +72,6 @@ export function TileLayer({ level, range, onComplete }: TileLayerProps) {
     const waited = performance.now() - waitingSince.current;
     const timer = setTimeout(showLoaded, Math.max(0, PATIENCE_MS - waited));
     return () => clearTimeout(timer);
-    // biome-ignore lint/correctness/useExhaustiveDependencies: onComplete is a plain callback
   }, [visible, mounted, loaded]);
 
   return mounted.map((tile) => (
@@ -85,9 +85,9 @@ export function TileLayer({ level, range, onComplete }: TileLayerProps) {
 }
 
 interface TileImageProps {
-  tile: Tile;
   isShown: boolean;
   onLoaded: (src: string) => void;
+  tile: Tile;
 }
 
 function TileImage({ tile, isShown, onLoaded }: TileImageProps) {
@@ -98,10 +98,13 @@ function TileImage({ tile, isShown, onLoaded }: TileImageProps) {
     if (!isWaiting) {
       return;
     }
-    const timer = setTimeout(() => {
-      setIsWaiting(false);
-      setAttempt((n) => n + 1);
-    }, 1000 * 2 ** attempt);
+    const timer = setTimeout(
+      () => {
+        setIsWaiting(false);
+        setAttempt((n) => n + 1);
+      },
+      1000 * 2 ** attempt
+    );
     return () => clearTimeout(timer);
   }, [isWaiting, attempt]);
 

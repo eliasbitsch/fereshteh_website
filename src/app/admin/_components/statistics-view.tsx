@@ -25,6 +25,7 @@ export function StatisticsView() {
       <iframe
         className="h-[70dvh] min-h-96 w-full rounded-lg border bg-white"
         loading="lazy"
+        sandbox="allow-scripts allow-same-origin allow-popups"
         src={siteConfig.analyticsShare}
         title="Visitor statistics"
       />

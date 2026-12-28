@@ -1,10 +1,11 @@
-import { type IconComponent, Icons } from "~/components/icons";
+import type { IconComponent } from "~/components/icons";
+import { Icons } from "~/components/icons";
 import type { ContentData } from "./content";
 
 interface SocialLink {
-  label: string;
   href: string;
   icon: IconComponent;
+  label: string;
 }
 
 /** Contact links from the admin area; empty ones are left out. */
@@ -14,7 +15,7 @@ export function getSocialLinks({
 }: ContentData["site"]): SocialLink[] {
   const links: SocialLink[] = [];
   if (email) {
-    const label = /@gmail\.com$/i.test(email) ? "Gmail" : "Email";
+    const label = /@gmail\.com$/iu.test(email) ? "Gmail" : "Email";
     links.push({ label, href: `mailto:${email}`, icon: Icons.Mail });
   }
   if (linkedIn) {

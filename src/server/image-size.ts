@@ -2,8 +2,8 @@ import { statSync } from "node:fs";
 import sharp from "sharp";
 
 interface Size {
-  width: number;
   height: number;
+  width: number;
 }
 
 const cache = new Map<string, Size>();

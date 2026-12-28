@@ -4,11 +4,11 @@ const FRAME = 16 / 9;
 export interface CropView {
   /** width / height of the picture */
   ratio: number;
-  /** 1 = as much of the picture as the frame can show */
-  zoom: number;
   /** Centre of the visible part, as fractions of the picture. */
   x: number;
   y: number;
+  /** 1 = as much of the picture as the frame can show */
+  zoom: number;
 }
 
 /** Visible part, as fractions of the picture. */

@@ -59,13 +59,13 @@ export function ExperienceView() {
                 {handle}
                 <div className="flex min-w-0 flex-1 items-center gap-3 py-3 pr-1.5">
                   <div className="min-w-0 flex-1">
-                    <p className="line-clamp-2 font-medium text-sm">
+                    <p className="line-clamp-2 text-sm font-medium">
                       {item.title}
                     </p>
-                    <p className="truncate text-[0.8125rem] text-muted-fg">
+                    <p className="text-muted-fg truncate text-[0.8125rem]">
                       {item.company}
                     </p>
-                    <p className="text-[0.8125rem] text-muted-fg">
+                    <p className="text-muted-fg text-[0.8125rem]">
                       {formatRange(item.startedAt, item.endedAt)}
                     </p>
                   </div>
@@ -101,7 +101,7 @@ export function ExperienceView() {
             )}
           </SortableList>
         ) : (
-          <p className="py-6 text-center text-muted-fg text-sm">
+          <p className="text-muted-fg py-6 text-center text-sm">
             No entries yet. The section is hidden on the website until you add
             the first one.
           </p>

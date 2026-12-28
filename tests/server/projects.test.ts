@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createSandbox, type Sandbox } from "../helpers";
+import type { Sandbox } from "../helpers";
+import { createSandbox } from "../helpers";
 
 const pixel = Buffer.from(
   "UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA=",
@@ -37,7 +38,12 @@ describe("project list (old content files must keep working)", () => {
     ]) {
       box.write(`public/projects/${name}.pdf`, "%PDF-1.4");
     }
-    for (const base of ["aura-case-study", "ecofit", "hapto", "spoons-project"]) {
+    for (const base of [
+      "aura-case-study",
+      "ecofit",
+      "hapto",
+      "spoons-project",
+    ]) {
       box.write(`public/projects-jpg/${base}-page-001.webp`, pixel);
       box.write(`public/projects-jpg/${base}-page-002.webp`, pixel);
       box.write(`public/projects-thumbnails/${base}.avif`);

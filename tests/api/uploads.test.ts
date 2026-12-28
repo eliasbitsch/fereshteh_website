@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createSandbox, type Sandbox } from "../helpers";
+import type { Sandbox } from "../helpers";
+import { createSandbox } from "../helpers";
 
 describe("files from the upload folders", () => {
   let box: Sandbox;

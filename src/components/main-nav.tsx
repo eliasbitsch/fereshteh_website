@@ -41,7 +41,7 @@ export function MainNav() {
       {box ? (
         <span
           aria-hidden="true"
-          className="absolute inset-y-0 left-0 -z-10 hidden rounded-full bg-muted transition-[transform,width] duration-200 ease-(--ease-out-strong) motion-reduce:transition-none md:block"
+          className="bg-muted absolute inset-y-0 left-0 -z-10 hidden rounded-full transition-[transform,width] duration-200 ease-(--ease-out-strong) motion-reduce:transition-none md:block"
           style={{ transform: `translateX(${box.left}px)`, width: box.width }}
         />
       ) : null}

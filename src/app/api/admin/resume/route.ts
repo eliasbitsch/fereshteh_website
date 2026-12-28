@@ -8,12 +8,16 @@ const MAX_BYTES = 30 * 1024 * 1024;
 
 export const PUT = adminRoute(async (request) => {
   const target = resumeFile();
-  await receiveFile(request, { target, limit: MAX_BYTES }, async (path, head) => {
-    assertPdf(head);
-    if (existsSync(target)) {
-      moveToTrash(target);
+  await receiveFile(
+    request,
+    { target, limit: MAX_BYTES },
+    async (path, head) => {
+      assertPdf(head);
+      if (existsSync(target)) {
+        moveToTrash(target);
+      }
+      await moveInPlace(path, target);
     }
-    await moveInPlace(path, target);
-  });
+  );
   return { resume: getResume() };
 });

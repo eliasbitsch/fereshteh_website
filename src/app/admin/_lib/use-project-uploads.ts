@@ -8,15 +8,15 @@ import { isPdf } from "./use-file-drop";
 import { useUnloadGuard } from "./use-unload-guard";
 
 export interface ProjectUpload {
-  id: number;
-  file: File;
-  /** Project whose PDF is replaced; null adds a new project. */
-  target: string | null;
-  state: "waiting" | "uploading" | "failed";
-  progress: number;
   error?: string;
   /** Existing project with the same file name. */
   existing?: string;
+  file: File;
+  id: number;
+  progress: number;
+  state: "waiting" | "uploading" | "failed";
+  /** Project whose PDF is replaced; null adds a new project. */
+  target: string | null;
 }
 
 type Action =

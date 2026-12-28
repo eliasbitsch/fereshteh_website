@@ -4,11 +4,11 @@ import { Button } from "~/components/ui/button";
 import { Modal } from "~/components/ui/modal";
 
 interface ConfirmDialogProps {
-  title: string;
-  confirm: string;
-  onConfirm: () => void;
-  onClosed: () => void;
   children: React.ReactNode;
+  confirm: string;
+  onClosed: () => void;
+  onConfirm: () => void;
+  title: string;
 }
 
 export function ConfirmDialog({

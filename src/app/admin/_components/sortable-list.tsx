@@ -1,10 +1,9 @@
 "use client";
 
+import type { Announcements, DragEndEvent } from "@dnd-kit/core";
 import {
-  type Announcements,
   closestCenter,
   DndContext,
-  type DragEndEvent,
   KeyboardSensor,
   PointerSensor,
   useSensor,
@@ -28,11 +27,15 @@ interface SortableItem {
 }
 
 interface SortableListProps<T extends SortableItem> {
-  label: string;
-  items: T[];
-  onReorder: (ids: string[]) => void;
   /** `moves` are menu entries for people who cannot or do not want to drag. */
-  children: (item: T, handle: React.ReactNode, moves: MenuItem[]) => React.ReactNode;
+  children: (
+    item: T,
+    handle: React.ReactNode,
+    moves: MenuItem[]
+  ) => React.ReactNode;
+  items: T[];
+  label: string;
+  onReorder: (ids: string[]) => void;
 }
 
 const instructions = {

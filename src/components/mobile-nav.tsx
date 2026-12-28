@@ -26,7 +26,7 @@ export function MobileNav() {
       </Button>
       <dialog
         aria-label="Menu"
-        className="drawer flex-col border-l bg-bg p-6 text-fg shadow-lg open:flex"
+        className="drawer bg-bg text-fg flex-col border-l p-6 shadow-lg open:flex"
         onClick={(e) => e.target === e.currentTarget && close()}
         onTouchEnd={(e) => {
           if (e.changedTouches[0].clientX - start.current > SWIPE_DISTANCE) {
@@ -50,7 +50,7 @@ export function MobileNav() {
         <nav aria-label="Sections" className="mt-2 flex flex-col">
           {navLinks.map(({ id, label }) => (
             <a
-              className="border-b py-4 text-lg outline-hidden focus-visible:text-primary active:text-primary"
+              className="focus-visible:text-primary active:text-primary border-b py-4 text-lg outline-hidden"
               href={`#${id}`}
               key={id}
               onClick={close}

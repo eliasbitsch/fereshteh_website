@@ -35,15 +35,15 @@ function ExperienceCard({ experience }: { experience: Experience }) {
   const { title, company, startedAt, endedAt, description, skills } =
     experience;
   return (
-    <article className="reveal rounded-xl border bg-card p-5 text-card-fg shadow-sm sm:p-6">
-      <h3 className="text-pretty font-semibold leading-snug tracking-tight">
+    <article className="reveal bg-card text-card-fg rounded-xl border p-5 shadow-sm sm:p-6">
+      <h3 className="leading-snug font-semibold tracking-tight text-pretty">
         {[title, company].filter(Boolean).join(" · ")}
       </h3>
-      <p className="mt-1.5 text-muted-fg text-sm">
+      <p className="text-muted-fg mt-1.5 text-sm">
         {formatRange(startedAt, endedAt)}
       </p>
       {description ? (
-        <p className="mt-4 whitespace-pre-line text-pretty leading-7">
+        <p className="mt-4 leading-7 text-pretty whitespace-pre-line">
           {description}
         </p>
       ) : null}
@@ -51,7 +51,7 @@ function ExperienceCard({ experience }: { experience: Experience }) {
         <ul aria-label="Skills" className="mt-5 flex flex-wrap gap-2">
           {skills.map((skill) => (
             <li
-              className="rounded-md bg-primary px-2.5 py-0.5 font-semibold text-primary-fg text-xs shadow-sm"
+              className="bg-primary text-primary-fg rounded-md px-2.5 py-0.5 text-xs font-semibold shadow-sm"
               key={skill}
             >
               {skill}

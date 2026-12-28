@@ -1,3 +1,4 @@
+import type { ChildProcess } from "node:child_process";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream, existsSync } from "node:fs";
@@ -10,11 +11,12 @@ import { cleanUp, readManifest } from "./projects";
 
 /** Has to match FORMAT_VERSION in scripts/convert-pdf.py. */
 const FORMAT_VERSION = 1;
+const EXIT_GRACE_MS = 1000;
 
 interface Queue {
-  waiting: string[];
   running: { key: string; stop: () => void } | null;
   states: Map<string, ConversionState>;
+  waiting: string[];
 }
 
 /**
@@ -51,6 +53,15 @@ export function cancel(key: string): void {
   queue.states.delete(key);
 }
 
+/** Ends the script together with its workers, which are a group of their own. */
+function killAll(child: ChildProcess): void {
+  try {
+    process.kill(-(child.pid as number), "SIGKILL");
+  } catch {
+    child.kill("SIGKILL");
+  }
+}
+
 function runNext(): void {
   const key = queue.running ? undefined : queue.waiting.shift();
   if (!key) {
@@ -65,13 +76,16 @@ function runNext(): void {
       publicDir("projects-jpg"),
       imageFolder(key),
     ],
-    { stdio: ["ignore", "pipe", "pipe"] }
+    {
+      detached: process.platform !== "win32",
+      stdio: ["ignore", "pipe", "pipe"],
+    }
   );
   queue.running = {
     key,
     stop: () => {
       stopped = true;
-      child.kill("SIGKILL");
+      killAll(child);
     },
   };
   queue.states.set(key, { state: "converting", done: 0, total: 0 });
@@ -121,10 +135,12 @@ function runNext(): void {
     runNext();
   };
   child.on("error", (error) => {
-    message = error.message;
+    message = String(error);
     finish(1);
   });
   child.on("close", finish);
+  // "close" waits for everybody who holds the output, even a stray worker.
+  child.on("exit", (code) => setTimeout(finish, EXIT_GRACE_MS, code));
 }
 
 function fileHash(path: string): Promise<string> {

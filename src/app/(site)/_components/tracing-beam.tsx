@@ -39,10 +39,10 @@ export function TracingBeam({ children }: { children: React.ReactNode }) {
     <div className="relative md:pl-12 lg:pl-16" ref={root}>
       <div
         aria-hidden="true"
-        className="absolute inset-y-0 left-2 hidden w-px bg-border md:block"
+        className="bg-border absolute inset-y-0 left-2 hidden w-px md:block"
       >
-        <span className="absolute top-3 -left-2 flex size-4 items-center justify-center rounded-full border bg-bg shadow-sm">
-          <span className="size-2 rounded-full bg-success" />
+        <span className="bg-bg absolute top-3 -left-2 flex size-4 items-center justify-center rounded-full border shadow-sm">
+          <span className="bg-success size-2 rounded-full" />
         </span>
         <div className="absolute inset-x-0 top-7 bottom-0 overflow-hidden">
           <div

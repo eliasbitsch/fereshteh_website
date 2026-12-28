@@ -7,7 +7,7 @@ import { z } from "zod";
 const text = (max: number) => z.string().max(max, `At most ${max} characters`);
 const day = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}/, "Please enter a date")
+  .regex(/^\d{4}-\d{2}-\d{2}/u, "Please enter a date")
   .refine((value) => !Number.isNaN(Date.parse(value)), "Please enter a date");
 
 const webUrl = z
@@ -66,7 +66,7 @@ export const skillSchema = z.looseObject({
   url: webUrl,
   customIcon: z
     .string()
-    .regex(/^\/icons\/[\w.-]+$/)
+    .regex(/^\/icons\/[\w.-]+$/u)
     .optional(),
 });
 

@@ -1,10 +1,13 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createSandbox, type Sandbox } from "../helpers";
+import type { Sandbox } from "../helpers";
+import { createSandbox } from "../helpers";
 
 let session: string | undefined;
 vi.mock("next/headers", () => ({
-  cookies: async () => ({ get: () => (session ? { value: session } : undefined) }),
+  cookies: async () => ({
+    get: () => (session ? { value: session } : undefined),
+  }),
 }));
 // Python is not needed here; the conversion has its own test.
 vi.mock("node:child_process", async (original) => {
@@ -100,7 +103,7 @@ describe("admin API", () => {
   it("keeps file names inside the project folder", async () => {
     await upload(PDF, "../../src/$(touch x)`evil`.pdf");
     const [name] = await files();
-    expect(name).toMatch(/^[\w .()-]+\.pdf$/);
+    expect(name).toMatch(/^[\w .()-]+\.pdf$/u);
   });
 
   it("keeps the current PDF when an upload breaks off", async () => {
@@ -141,6 +144,6 @@ describe("admin API", () => {
     expect((await PUT(request("PUT", bad), params({}))).status).toBe(415);
     const good = '<svg xmlns="http://www.w3.org/2000/svg"/>';
     const answer = await PUT(request("PUT", good), params({}));
-    expect((await answer.json()).iconPath).toMatch(/^\/icons\/skill-/);
+    expect((await answer.json()).iconPath).toMatch(/^\/icons\/skill-/u);
   });
 });

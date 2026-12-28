@@ -23,6 +23,7 @@ import hashlib
 import io
 import json
 import math
+import multiprocessing
 import os
 import shutil
 import sys
@@ -41,6 +42,7 @@ TILE_WIDTH = 2400
 TILE_HEIGHT = 1600
 OVERLAP = 2
 QUALITY = {1200: 82, 2400: 80, 4800: 74}
+WEBP_METHOD = 2  # 40 % faster than 4 at the same visible quality, files 7 % larger
 
 PREVIEW_WIDTH = 240
 PREVIEW_MAX_HEIGHT = 16000  # WebP allows 16383
@@ -209,7 +211,7 @@ def save_row(image, level, row, out_dir):
             os.path.join(out_dir, f"{level}-{column}-{row}.webp"),
             format="WEBP",
             quality=QUALITY[level],
-            method=4,
+            method=WEBP_METHOD,
         )
     return columns
 
@@ -255,6 +257,7 @@ def convert(pdf_path, output_dir, base_name):
 
         with ProcessPoolExecutor(
             max_workers=worker_count(bands),
+            mp_context=multiprocessing.get_context("fork" if hasattr(os, "fork") else None),
             initializer=start_worker,
             initargs=(pdf_path,),
         ) as pool:

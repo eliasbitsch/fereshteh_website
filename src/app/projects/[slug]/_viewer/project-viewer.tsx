@@ -15,8 +15,8 @@ import { useZoom } from "./use-zoom";
 import { ZoomBar } from "./zoom-bar";
 
 interface ProjectViewerProps {
-  project: Project;
   images: ProjectImages;
+  project: Project;
 }
 
 export function ProjectViewer({ project, images }: ProjectViewerProps) {
@@ -50,8 +50,8 @@ export function ProjectViewer({ project, images }: ProjectViewerProps) {
   }, [router]);
 
   return (
-    <main className="fixed inset-0 flex flex-col bg-bg">
-      <header className="z-10 border-b bg-bg px-[max(0.5rem,env(safe-area-inset-left))] py-2 sm:px-4 landscape-phone:py-1">
+    <main className="bg-bg fixed inset-0 flex flex-col">
+      <header className="bg-bg landscape-phone:py-1 z-10 border-b px-[max(0.5rem,env(safe-area-inset-left))] py-2 sm:px-4">
         <div className="mx-auto flex max-w-7xl items-center gap-1 sm:gap-3">
           <Link
             aria-label="Back to all projects"
@@ -61,7 +61,7 @@ export function ProjectViewer({ project, images }: ProjectViewerProps) {
             <Icons.ChevronLeft className="-ml-1 size-5" />
             <span className="max-sm:hidden">Back</span>
           </Link>
-          <h1 className="min-w-0 flex-1 truncate font-semibold text-base sm:text-xl">
+          <h1 className="min-w-0 flex-1 truncate text-base font-semibold sm:text-xl">
             {project.title}
           </h1>
           {sheet ? <ZoomBar scroller={scroller} zoom={zoom} /> : null}

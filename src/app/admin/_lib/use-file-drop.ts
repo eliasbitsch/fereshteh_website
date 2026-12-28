@@ -88,7 +88,7 @@ export function useFileDrop(onFiles: (files: File[]) => void) {
 }
 
 export const isPdf = (file: File) =>
-  file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+  file.type === "application/pdf" || /\.pdf$/iu.test(file.name);
 
 export const isImage = (file: File) =>
-  /^image\/(png|jpeg|webp|avif|gif)$/.test(file.type);
+  /^image\/(png|jpeg|webp|avif|gif)$/u.test(file.type);

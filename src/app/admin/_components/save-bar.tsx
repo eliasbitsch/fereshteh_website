@@ -4,7 +4,8 @@ import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { Icons } from "~/components/icons";
 import { Button } from "~/components/ui/button";
-import { type FieldPath, fields } from "../_lib/fields";
+import type { FieldPath } from "../_lib/fields";
+import { fields } from "../_lib/fields";
 import { useTextEdits } from "../_lib/text-edits";
 
 interface SaveBarProps {
@@ -57,7 +58,7 @@ export function SaveBar({ onShowField }: SaveBarProps) {
     <div className="save-bar">
       <p className="min-w-0 flex-1 basis-40 text-sm" role="status">
         {failure ? (
-          <span className="flex items-start gap-2 text-danger">
+          <span className="text-danger flex items-start gap-2">
             <Icons.Alert className="mt-0.5 size-4 shrink-0" />
             <span>{failure}. Your text is kept.</span>
           </span>

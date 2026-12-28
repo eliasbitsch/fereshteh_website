@@ -4,7 +4,7 @@ import { z } from "zod";
 export const manifestSchema = z.object({
   format: z.number(),
   source: z.string(),
-  revision: z.string().regex(/^[a-f0-9]+$/),
+  revision: z.string().regex(/^[a-f0-9]+$/u),
   width: z.number().positive(),
   height: z.number().positive(),
   tileWidth: z.number().positive(),
@@ -17,9 +17,9 @@ export const manifestSchema = z.object({
 export type Manifest = z.infer<typeof manifestSchema>;
 
 export interface LegacyTile {
+  height: number;
   src: string;
   width: number;
-  height: number;
 }
 
 /** What the project viewer can show. */
@@ -29,12 +29,12 @@ export type ProjectImages =
   | { kind: "none" };
 
 export interface Project {
+  coverPath: string | null;
   /** File name of the PDF without extension; never changes. */
   key: string;
-  title: string;
-  subtitle: string | null;
   pdfPath: string;
-  coverPath: string | null;
+  subtitle: string | null;
+  title: string;
 }
 
 export type ConversionState =
@@ -44,8 +44,8 @@ export type ConversionState =
   | { state: "error"; message: string };
 
 export interface AdminProject extends Project {
-  pdfBytes: number;
   conversion: ConversionState;
+  pdfBytes: number;
 }
 
 export const projectHref = (title: string) =>
@@ -57,8 +57,8 @@ export function normalizeProjectFilename(name: string): string {
     .toLowerCase()
     .trim()
     .replace(/[^\w-]/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
+    .replace(/-+/gu, "-")
+    .replace(/^-|-$/gu, "");
 }
 
 export function formatBytes(bytes: number): string {

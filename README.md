@@ -1,71 +1,77 @@
-# Fereshteh Website
+# Fereshteh Hosseini, portfolio
 
-## VPS Deployment (826MB RAM)
+Website with an admin area. Next.js, React, Tailwind and bun; no database, all
+content lives in JSON files and folders that are mounted into the container.
 
-Your VPS is too small to build Next.js. Use one of these methods:
-
-### Option 1: Build Locally (Recommended)
-
-**First time setup:**
-Edit [deploy-from-local.sh](deploy-from-local.sh) and update:
-- `VPS_HOST="your-vps-ip-or-domain"`
-
-**Then run:**
-```bash
-# On your local machine:
-./deploy-from-local.sh
-```
-
-This will:
-1. Build the app locally
-2. Upload `.next/`, `public/`, and `node_modules/` to VPS
-3. Restart the service
-
-**Manual method:**
-```bash
-bun install && bun run build
-rsync -avz --delete .next/ root@your-vps:/home/apps/fereshteh_website/.next/
-rsync -avz --delete public/ root@your-vps:/home/apps/fereshteh_website/public/
-rsync -avz --delete node_modules/ root@your-vps:/home/apps/fereshteh_website/node_modules/
-ssh root@your-vps "sudo systemctl restart fereshteh-website"
-```
-
-### Option 2: Build on VPS (when VSCode is closed)
-
-Close VSCode to free ~400MB RAM, then:
+## Development
 
 ```bash
-# SSH into VPS
-./deploy.sh
+bun install
+bun run dev          # http://localhost:3000
+bun run lint         # Biome
+bun run type-check
+bun run test         # unit tests
 ```
 
-This will work but is slow due to swap usage.
+Converting PDFs needs Python with `pypdfium2` and `Pillow`. Without them the
+website runs, only new PDFs stay unprepared.
 
-### Option 3: Deploy Without Building
-
-If `.next` folder exists:
+End-to-end tests change content, so they run against a throw-away container
+called `fereshteh-e2e`:
 
 ```bash
-./deploy-no-build.sh
+docker build -t fereshteh-website .
+sh tests/e2e/serve.sh
+bun run test:e2e
 ```
 
-## Manual Commands
+## Where things are
+
+| Folder | Content |
+| --- | --- |
+| `src/app/(site)` | Home page, one file per section |
+| `src/app/projects/[slug]` | Project viewer with zoom |
+| `src/app/admin` | Admin area: views in `_components`, state in `_lib` |
+| `src/app/api` | Routes, thin: they check the session and call `src/server` |
+| `src/server` | Reading and writing content, accounts, uploads, conversion |
+| `src/lib` | Types and helpers used by server and browser |
+| `scripts/convert-pdf.py` | Turns a PDF into image tiles |
+| `scripts/admin-link.ts` | One-time links to choose a password |
+
+Content (mounted, never part of the image):
+
+| Path | Content |
+| --- | --- |
+| `src/content/data` | Texts, project list, accounts, sessions |
+| `public/projects` | Original PDFs, deleted ones in `.trash` for 30 days |
+| `public/projects-jpg` | Converted tiles, can be created again at any time |
+| `public/projects-thumbnails`, `public/portfolio-images` | Covers |
+| `public/profile-picture`, `public/documents` | Portrait, resume |
+
+## How a PDF becomes a project page
+
+After an upload the server runs `convert-pdf.py` in the background. All pages
+become one sheet, cut into WebP tiles at 1200, 2400 and 4800 pixels width, plus
+a tiny preview that is part of the page. The viewer shows the preview first and
+fades the sharp tiles in; it loads the level that matches zoom and screen.
+
+A new version is only used once it is complete. PDFs without tiles are
+converted when the container starts (`PDF_AUTOCONVERT=off` turns that off).
+
+## Accounts
+
+There is no sign-up and no reset e-mail. New passwords are chosen with a
+one-time link that works for 48 hours:
 
 ```bash
-# Build (requires ~1GB RAM)
-NODE_OPTIONS='--max-old-space-size=1024' bun run build
-
-# Start server
-bun run start
-
-# Check status
-sudo systemctl status fereshteh-website
-sudo journalctl -u fereshteh-website -f
+docker exec fereshteh-website bun scripts/admin-link.ts                  # list
+docker exec fereshteh-website bun scripts/admin-link.ts <e-mail>         # new link
+docker exec fereshteh-website bun scripts/admin-link.ts <e-mail> --new   # add account
 ```
 
-## Memory Info
+Passwords are stored as argon2id. Hashes in the old format are never accepted.
 
-- RAM: 826MB
-- Swap: 2GB
-- VSCode uses: ~400MB
-- Next.js build needs: ~600-800MB minimum
+## Deployment
+
+`docker compose up -d` with `UMAMI_DB_PASSWORD` and `UMAMI_APP_SECRET` in the
+environment file. Back up the content folders first; they are the only copy.

@@ -11,7 +11,8 @@ import { cx } from "~/lib/cva";
 import type { AdminState } from "~/server/admin-state";
 import { AdminProvider, useAdmin } from "../_lib/admin-store";
 import { api } from "../_lib/api";
-import { type FieldPath, fields, type View } from "../_lib/fields";
+import type { FieldPath, View } from "../_lib/fields";
+import { fields } from "../_lib/fields";
 import { run } from "../_lib/run";
 import { TextEditsProvider, useTextEdits } from "../_lib/text-edits";
 import { useFileDragGuard } from "../_lib/use-file-drop";
@@ -55,8 +56,8 @@ export function Editor({ initial }: { initial: AdminState }) {
         <Workspace />
         <SignedOutDialog />
         <Toaster
-          offset={{ bottom: "6rem" }}
           mobileOffset={{ bottom: "7rem" }}
+          offset={{ bottom: "6rem" }}
           theme={resolvedTheme === "dark" ? "dark" : "light"}
         />
       </TextEditsProvider>
@@ -84,9 +85,12 @@ function Workspace() {
   return (
     <>
       <Header />
-      <div className="mx-auto grid max-w-5xl gap-x-8 gap-y-5 px-4 pt-4 pb-32 sm:px-6 lg:grid-cols-[11rem_minmax(0,1fr)] lg:pt-8">
+      <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-5 px-4 pt-4 pb-32 sm:px-6 lg:grid-cols-[11rem_minmax(0,1fr)] lg:pt-8">
         <Navigation current={view} />
-        <main aria-label={views.find((v) => v.id === view)?.label}>
+        <main
+          aria-label={views.find((v) => v.id === view)?.label}
+          className="min-w-0"
+        >
           {view === "home" ? <HomeView /> : null}
           {view === "projects" ? <ProjectsView uploads={uploads} /> : null}
           {view === "experience" ? <ExperienceView /> : null}
@@ -105,13 +109,13 @@ function Navigation({ current }: { current: View }) {
       aria-label="Parts of the website"
       className="admin-nav -mx-4 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:sticky lg:top-24 lg:mx-0 lg:self-start lg:overflow-visible lg:px-0"
     >
-      <ul className="flex gap-1 lg:flex-col">
+      <ul className="flex justify-between gap-0.5 sm:justify-start sm:gap-1 lg:flex-col">
         {views.map(({ id, label, Icon }) => (
           <li key={id}>
             <a
               aria-current={current === id ? "page" : undefined}
               className={cx(
-                "flex h-10 items-center gap-2.5 whitespace-nowrap rounded-md px-3 text-sm outline-hidden transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset",
+                "flex h-10 items-center scroll-mx-4 gap-2.5 whitespace-nowrap rounded-md px-2.5 text-sm sm:px-3 outline-hidden transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset",
                 current === id
                   ? "bg-card font-medium text-fg shadow-sm"
                   : "text-muted-fg hover:text-fg"
@@ -126,7 +130,7 @@ function Navigation({ current }: { current: View }) {
                 }
               }}
             >
-              <Icon className="size-4" />
+              <Icon className="size-4 max-sm:hidden" />
               {label}
             </a>
           </li>
@@ -139,10 +143,10 @@ function Navigation({ current }: { current: View }) {
 function Header() {
   const router = useRouter();
   return (
-    <header className="sticky top-0 z-40 border-b bg-bg">
+    <header className="bg-bg sticky top-0 z-40 border-b">
       <div className="mx-auto flex h-14 max-w-5xl items-center gap-1 px-4 sm:h-16 sm:gap-2 sm:px-6">
         <div className="min-w-0 flex-1">
-          <h1 className="truncate font-semibold text-sm sm:text-base">
+          <h1 className="truncate text-sm font-semibold sm:text-base">
             Edit website
           </h1>
           <SaveStatus />
@@ -194,7 +198,7 @@ function SaveStatus() {
   }
   return (
     <p
-      className="truncate text-muted-fg text-xs sm:text-[0.8125rem]"
+      className="text-muted-fg truncate text-xs sm:text-[0.8125rem]"
       data-testid="save-status"
       role="status"
     >

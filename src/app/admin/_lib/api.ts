@@ -56,9 +56,9 @@ export async function api<T = unknown>(
 }
 
 interface UploadOptions {
-  signal?: AbortSignal;
   /** 0 to 1 */
   onProgress?: (progress: number) => void;
+  signal?: AbortSignal;
 }
 
 /** Sends a file as it is. XMLHttpRequest, because fetch reports no progress. */

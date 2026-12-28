@@ -7,18 +7,18 @@ import { Button } from "./button";
 const EXIT_MS = 200;
 
 interface ModalProps {
-  title: string;
-  /** Called after the window has closed; the parent then removes it. */
-  onClosed: () => void;
+  children: React.ReactNode;
+  footer: (close: () => void) => React.ReactNode;
+  /** While true the window stays open. */
+  isBusy?: boolean;
   /** With unsaved input, closing asks first. */
   isDirty?: boolean;
   /** Turns true when the task is finished: the window closes by itself. */
   isDone?: boolean;
-  /** While true the window stays open. */
-  isBusy?: boolean;
+  /** Called after the window has closed; the parent then removes it. */
+  onClosed: () => void;
+  title: string;
   width?: string;
-  children: React.ReactNode;
-  footer: (close: () => void) => React.ReactNode;
 }
 
 /** Native modal window. Opens when rendered; Escape and a click outside close it. */
@@ -97,7 +97,7 @@ export function Modal({
     >
       <div className="flex max-h-[inherit] flex-col">
         <div className="flex items-center justify-between gap-4 border-b py-3 pr-3 pl-5">
-          <h2 className="font-semibold text-base" id={titleId}>
+          <h2 className="text-base font-semibold" id={titleId}>
             {title}
           </h2>
           <Button

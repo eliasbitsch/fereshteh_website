@@ -30,7 +30,7 @@ function SkillLink({ skill }: { skill: Skill }) {
   return skill.url ? (
     <a
       aria-label={skill.name}
-      className="rounded-md outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+      className="focus-visible:ring-primary rounded-md outline-hidden focus-visible:ring-2"
       href={skill.url}
       rel="noopener noreferrer"
       target="_blank"

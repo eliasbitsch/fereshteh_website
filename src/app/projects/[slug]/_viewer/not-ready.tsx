@@ -28,7 +28,7 @@ export function NotReady({ project }: { project: Project }) {
       ) : null}
       <div role="status">
         <p className="font-medium">This project is being prepared</p>
-        <p className="mt-1 text-balance text-muted-fg text-sm">
+        <p className="text-muted-fg mt-1 text-sm text-balance">
           The page opens by itself in a few minutes. You can already download
           the PDF.
         </p>

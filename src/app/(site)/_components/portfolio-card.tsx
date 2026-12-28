@@ -1,23 +1,24 @@
 import Image from "next/image";
 import Link from "next/link";
-import { type Project, projectHref } from "~/lib/projects";
+import type { Project } from "~/lib/projects";
+import { projectHref } from "~/lib/projects";
 
 interface PortfolioCardProps {
-  project: Project;
   /** Cards that are visible right after opening the page load at once. */
   isEarly?: boolean;
+  project: Project;
 }
 
 export function PortfolioCard({ project, isEarly }: PortfolioCardProps) {
   const { title, subtitle, coverPath } = project;
   return (
     <Link
-      className="project-card group relative flex flex-col overflow-hidden rounded-xl border bg-card outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+      className="project-card group bg-card focus-visible:ring-primary focus-visible:ring-offset-bg relative flex flex-col overflow-hidden rounded-xl border outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2"
       data-umami-event="project-click"
       data-umami-event-title={title}
       href={projectHref(title)}
     >
-      <div className="relative aspect-video overflow-hidden bg-muted">
+      <div className="bg-muted relative aspect-video overflow-hidden">
         {coverPath ? (
           <Image
             alt=""
@@ -31,16 +32,16 @@ export function PortfolioCard({ project, isEarly }: PortfolioCardProps) {
         ) : (
           <span
             aria-hidden="true"
-            className="absolute inset-0 flex items-center justify-center font-semibold text-5xl text-muted-fg/50"
+            className="text-muted-fg/50 absolute inset-0 flex items-center justify-center text-5xl font-semibold"
           >
             {title.charAt(0)}
           </span>
         )}
       </div>
       <div className="p-4">
-        <h3 className="line-clamp-2 font-medium text-base">{title}</h3>
+        <h3 className="line-clamp-2 text-base font-medium">{title}</h3>
         {subtitle ? (
-          <p className="mt-1 line-clamp-2 text-muted-fg text-sm">{subtitle}</p>
+          <p className="text-muted-fg mt-1 line-clamp-2 text-sm">{subtitle}</p>
         ) : null}
       </div>
     </Link>

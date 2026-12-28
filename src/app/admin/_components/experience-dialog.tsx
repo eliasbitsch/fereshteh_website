@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Button } from "~/components/ui/button";
 import { Modal } from "~/components/ui/modal";
-import { type Experience, experienceSchema } from "~/lib/content";
+import type { Experience } from "~/lib/content";
+import { experienceSchema } from "~/lib/content";
 import { messageOf } from "../_lib/api";
 import { useUnloadGuard } from "../_lib/use-unload-guard";
 import { Field, inputStyles } from "./field";
@@ -14,8 +15,8 @@ import { TagInput } from "./tag-input";
 interface ExperienceDialogProps {
   /** null adds a new entry */
   experience: Experience | null;
-  onSave: (experience: Experience) => Promise<void>;
   onClosed: () => void;
+  onSave: (experience: Experience) => Promise<void>;
 }
 
 const newExperience = (): Experience => ({
@@ -157,14 +158,14 @@ export function ExperienceDialog({
             />
           ) : (
             <div className="flex flex-col gap-1.5">
-              <p className="font-medium text-sm">End</p>
-              <p className="py-2 text-muted-fg text-sm">Present</p>
+              <p className="text-sm font-medium">End</p>
+              <p className="text-muted-fg py-2 text-sm">Present</p>
             </div>
           )}
           <label className="mt-2 flex cursor-pointer items-center gap-2 py-1 text-sm">
             <input
               checked={draft.endedAt === null}
-              className="size-4 accent-primary"
+              className="accent-primary size-4"
               onChange={(e) =>
                 set({
                   endedAt: e.target.checked

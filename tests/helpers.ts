@@ -14,12 +14,12 @@ import { vi } from "vitest";
 const REPO = process.cwd();
 
 export interface Sandbox {
+  cleanup: () => void;
+  exists: (path: string) => boolean;
+  json: <T = any>(path: string) => T;
+  read: (path: string) => string;
   root: string;
   write: (path: string, data?: string | object | Uint8Array) => void;
-  read: (path: string) => string;
-  json: <T = any>(path: string) => T;
-  exists: (path: string) => boolean;
-  cleanup: () => void;
 }
 
 /**
@@ -38,11 +38,7 @@ export function createSandbox({ withRealContent = false } = {}): Sandbox {
   };
 
   if (withRealContent) {
-    for (const name of [
-      "content",
-      "projects-metadata",
-      "projects-order",
-    ]) {
+    for (const name of ["content", "projects-metadata", "projects-order"]) {
       const file = `src/content/data/${name}.json`;
       if (existsSync(join(REPO, file))) {
         mkdirSync(join(root, dirname(file)), { recursive: true });

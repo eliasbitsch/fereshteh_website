@@ -13,9 +13,9 @@ export function moveToTrash(path: string): void {
 }
 
 interface TrashEntry {
+  deletedAt: number;
   from: string;
   name: string;
-  deletedAt: number;
 }
 
 export function listTrash(folder: string): TrashEntry[] {

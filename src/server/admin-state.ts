@@ -5,25 +5,26 @@ import { getContent, getRevision } from "./content";
 import { conversionState } from "./conversion";
 import { publicDir } from "./paths";
 import { pdfFile } from "./project-files";
-import { type DeletedProject, getProjects, listDeleted } from "./projects";
+import type { DeletedProject } from "./projects";
+import { getProjects, listDeleted } from "./projects";
 
 export const RESUME_NAME = "cv_Fereshteh_Hosseini.pdf";
 export const resumeFile = () => publicDir("documents", RESUME_NAME);
 
 export interface FileInfo {
-  name: string;
-  path: string;
   bytes: number;
   changedAt: number;
+  name: string;
+  path: string;
 }
 
 export interface AdminState {
   content: ContentData;
-  revision: string;
-  projects: AdminProject[];
   /** Can be brought back until the trash is emptied. */
   deleted: DeletedProject[];
+  projects: AdminProject[];
   resume: FileInfo | null;
+  revision: string;
 }
 
 const getAdminProjects = (): AdminProject[] =>

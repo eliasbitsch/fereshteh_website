@@ -6,14 +6,14 @@ import { useFileDrop } from "../_lib/use-file-drop";
 import { FileButton } from "./file-button";
 
 interface DropAreaProps {
-  title: string;
-  hint: string;
-  button: string;
   accept: string;
-  multiple?: boolean;
-  Icon: IconComponent;
-  onFiles: (files: File[]) => void;
+  button: string;
   className?: string;
+  hint: string;
+  Icon: IconComponent;
+  multiple?: boolean;
+  onFiles: (files: File[]) => void;
+  title: string;
 }
 
 /** Area for dropping files, with a button that does the same. */
@@ -37,12 +37,12 @@ export function DropArea({
       )}
       data-over={isOver || undefined}
     >
-      <Icon className="size-6 shrink-0 text-muted-fg" />
+      <Icon className="text-muted-fg size-6 shrink-0" />
       <div className="min-w-0 flex-1 basis-52">
-        <p className="font-medium text-sm">
+        <p className="text-sm font-medium [@media(hover:none)]:hidden">
           {isOver ? "Let go to upload" : title}
         </p>
-        <p className="mt-0.5 text-[0.8125rem] text-muted-fg leading-snug">
+        <p className="text-muted-fg mt-0.5 text-[0.8125rem] leading-snug">
           {hint}
         </p>
       </div>

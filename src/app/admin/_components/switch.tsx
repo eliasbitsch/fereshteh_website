@@ -3,9 +3,9 @@
 import { useId } from "react";
 
 interface SwitchProps {
-  label: string;
   hint: string;
   isOn: boolean;
+  label: string;
   onChange: (isOn: boolean) => void;
 }
 
@@ -15,9 +15,9 @@ export function Switch({ label, hint, isOn, onChange }: SwitchProps) {
   return (
     <div className="flex items-center justify-between gap-4">
       <label className="cursor-pointer" htmlFor={id}>
-        <span className="block font-medium text-sm">{label}</span>
+        <span className="block text-sm font-medium">{label}</span>
         <span
-          className="mt-0.5 block text-[0.8125rem] text-muted-fg leading-snug"
+          className="text-muted-fg mt-0.5 block text-[0.8125rem] leading-snug"
           id={`${id}-hint`}
         >
           {hint}
@@ -29,6 +29,7 @@ export function Switch({ label, hint, isOn, onChange }: SwitchProps) {
         className="switch"
         id={id}
         onChange={(event) => onChange(event.target.checked)}
+        // biome-ignore lint/a11y/useAriaPropsForRole: "checked" says it already
         role="switch"
         type="checkbox"
       />

@@ -1,4 +1,5 @@
-import { type IconComponent, Icons } from "~/components/icons";
+import type { IconComponent } from "~/components/icons";
+import { Icons } from "~/components/icons";
 import type { ContentData } from "~/lib/content";
 import { getSocialLinks } from "~/lib/social-links";
 import { LocationCard } from "./location-card";
@@ -23,7 +24,7 @@ export function AboutSection({
       id="about"
     >
       <SectionHeading>{about.title}</SectionHeading>
-      <p className="mb-8 max-w-3xl whitespace-pre-line text-pretty text-base text-muted-fg leading-relaxed">
+      <p className="text-muted-fg mb-8 max-w-3xl text-base leading-relaxed text-pretty whitespace-pre-line">
         {about.description}
       </p>
       <div className="reveal grid gap-4 md:grid-cols-2">
@@ -35,7 +36,7 @@ export function AboutSection({
                 {links.map((link) => (
                   <li key={link.href}>
                     <a
-                      className="-mx-2 flex items-center gap-3 rounded-md px-2 py-2 text-muted-fg outline-hidden transition-colors hover:text-fg focus-visible:ring-2 focus-visible:ring-primary"
+                      className="text-muted-fg hover:text-fg focus-visible:ring-primary -mx-2 flex items-center gap-3 rounded-md px-2 py-2 outline-hidden transition-colors focus-visible:ring-2"
                       data-umami-event="social-click"
                       data-umami-event-label={link.label}
                       href={link.href}

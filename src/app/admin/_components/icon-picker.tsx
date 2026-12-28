@@ -5,9 +5,9 @@ import { skillIcons } from "~/config/skill-icons";
 import { inputStyles } from "./field";
 
 interface IconPickerProps {
+  onChange: (key: string) => void;
   /** Key of the chosen icon; null while an own icon is used. */
   value: string | null;
-  onChange: (key: string) => void;
 }
 
 export function IconPicker({ value, onChange }: IconPickerProps) {
@@ -23,7 +23,7 @@ export function IconPicker({ value, onChange }: IconPickerProps) {
   );
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-1.5 font-medium text-sm">Icon</legend>
+      <legend className="mb-1.5 text-sm font-medium">Icon</legend>
       <input
         aria-label="Search icons"
         className={inputStyles}
@@ -37,7 +37,7 @@ export function IconPicker({ value, onChange }: IconPickerProps) {
         <div className="mt-2 grid max-h-44 grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1 overflow-y-auto overscroll-contain rounded-md border p-1.5">
           {found.map(({ key, name: label, Icon }) => (
             <label
-              className="flex h-11 cursor-pointer items-center justify-center rounded-md border border-transparent hover:bg-accent has-checked:border-primary has-checked:bg-primary/10 has-focus-visible:ring-2 has-focus-visible:ring-primary"
+              className="hover:bg-accent has-checked:border-primary has-checked:bg-primary/10 has-focus-visible:ring-primary flex h-11 cursor-pointer items-center justify-center rounded-md border border-transparent has-focus-visible:ring-2"
               key={key}
               title={label}
             >
@@ -54,7 +54,7 @@ export function IconPicker({ value, onChange }: IconPickerProps) {
           ))}
         </div>
       ) : (
-        <p className="mt-2 rounded-md border p-4 text-center text-muted-fg text-sm">
+        <p className="text-muted-fg mt-2 rounded-md border p-4 text-center text-sm">
           No icon for “{search}”. You can add your own below.
         </p>
       )}

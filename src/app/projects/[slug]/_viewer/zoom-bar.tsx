@@ -7,8 +7,8 @@ import { cx } from "~/lib/cva";
 import type { Zoom } from "./use-zoom";
 
 interface ZoomBarProps {
-  zoom: Zoom;
   scroller: React.RefObject<HTMLDivElement | null>;
+  zoom: Zoom;
 }
 
 /** In the header on large screens, within thumb reach on phones. */
@@ -28,37 +28,37 @@ export function ZoomBar({ zoom, scroller }: ZoomBarProps) {
   );
   return (
     <>
-    {toTop(cx("max-sm:hidden", !isScrolled && "invisible"))}
-    <div className="zoom-bar">
-      {isScrolled ? toTop("sm:hidden") : null}
-      <Button
-        aria-label="Zoom out"
-        disabled={!zoom.canZoomOut}
-        onClick={zoom.zoomOut}
-        size="icon"
-        variant="ghost"
-      >
-        <Icons.Minus className="size-4.5" />
-      </Button>
-      <Button
-        aria-label={`Zoom ${percent} %, reset to 100 %`}
-        className="min-w-14 px-1 font-normal tabular-nums"
-        onClick={zoom.reset}
-        title="Reset zoom (0)"
-        variant="ghost"
-      >
-        {percent}%
-      </Button>
-      <Button
-        aria-label="Zoom in"
-        disabled={!zoom.canZoomIn}
-        onClick={zoom.zoomIn}
-        size="icon"
-        variant="ghost"
-      >
-        <Icons.Plus className="size-4.5" />
-      </Button>
-    </div>
+      {toTop(cx("max-sm:hidden", !isScrolled && "invisible"))}
+      <div className="zoom-bar">
+        {isScrolled ? toTop("sm:hidden") : null}
+        <Button
+          aria-label="Zoom out"
+          disabled={!zoom.canZoomOut}
+          onClick={zoom.zoomOut}
+          size="icon"
+          variant="ghost"
+        >
+          <Icons.Minus className="size-4.5" />
+        </Button>
+        <Button
+          aria-label={`Zoom ${percent} %, reset to 100 %`}
+          className="min-w-14 px-1 font-normal tabular-nums"
+          onClick={zoom.reset}
+          title="Reset zoom (0)"
+          variant="ghost"
+        >
+          {percent}%
+        </Button>
+        <Button
+          aria-label="Zoom in"
+          disabled={!zoom.canZoomIn}
+          onClick={zoom.zoomIn}
+          size="icon"
+          variant="ghost"
+        >
+          <Icons.Plus className="size-4.5" />
+        </Button>
+      </div>
     </>
   );
 }
