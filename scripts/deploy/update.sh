@@ -14,13 +14,16 @@ save=$HOME/backups/fereshteh-website/$stamp
 content="public/projects public/projects-jpg public/projects-thumbnails public/portfolio-images public/profile-picture public/documents src/content/data"
 
 [ -f docker-compose.yml ] || { echo "Not the project folder: $PWD"; exit 1; }
-sums() { find $content -type f ! -name sessions.json ! -path '*/.trash/*' -print0 | sort -z | xargs -0 sha256sum; }
+# Accounts are readable for the website's own user only, so this runs as root in
+# the image that is already there.
+as_root() { docker run --rm -i --user 0 --network none --entrypoint sh -v "$PWD:$PWD" -v "$save:$save" -w "$PWD" fereshteh-website:latest -ec "$1"; }
+list="find $content -type f ! -name sessions.json ! -path '*/.trash/*' -print0 | sort -z | xargs -0 sha256sum"
 
 echo "1/5 Backup to $save"
 mkdir -p "$save"
 chmod 700 "$save"
-sums > "$save/sha256.txt"
-tar -czf "$save/content.tgz" $content
+as_root "$list" > "$save/sha256.txt"
+as_root "tar -czf - $content" > "$save/content.tgz"
 cp docker-compose.yml "$save/"
 docker exec umami-db pg_dump -U umami -Fc umami > "$save/umami.dump"
 docker tag "$(docker inspect -f '{{.Image}}' fereshteh-website)" "fereshteh-website:before-$stamp"
@@ -29,6 +32,7 @@ echo "2/5 Checking the backup"
 check=$(mktemp -d "$save/check.XXXX")
 tar -xzf "$save/content.tgz" -C "$check"
 (cd "$check" && sha256sum --quiet -c "$save/sha256.txt")
+[ -s "$save/sha256.txt" ]
 docker exec -i umami-db pg_restore -l < "$save/umami.dump" > /dev/null
 find "$check" -mindepth 1 -delete
 rmdir "$check"
@@ -52,5 +56,5 @@ for try in $(seq 30); do
 done
 
 echo "5/5 Comparing the content"
-sha256sum --quiet -c "$save/sha256.txt"
+as_root "sha256sum -c $save/sha256.txt" > /dev/null
 echo "Done. To go back: bash rollback.sh $stamp"
