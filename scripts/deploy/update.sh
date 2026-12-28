@@ -6,18 +6,25 @@
 # Order: back up everything that people changed, check the backup, install,
 # check the website, compare the content. The old image and compose file stay,
 # see rollback.sh.
+#
+# The content lives outside the project folder, so nothing that happens to the
+# git folder can touch it. The first run moves it there.
 set -euo pipefail
 image=$(realpath "$1")
 compose=$(realpath "$2")
 stamp=$(date +%Y-%m-%d_%H%M%S)
 save=$HOME/backups/fereshteh-website/$stamp
+data=${CONTENT_DIR:-$HOME/data/fereshteh-website}
 content="public/projects public/projects-jpg public/projects-thumbnails public/portfolio-images public/profile-picture public/documents src/content/data"
 
 [ -f docker-compose.yml ] || { echo "Not the project folder: $PWD"; exit 1; }
 # Accounts are readable for the website's own user only, so this runs as root in
 # the image that is already there.
-as_root() { docker run --rm -i --user 0 --network none --entrypoint sh -v "$PWD:$PWD" -v "$save:$save" -w "$PWD" fereshteh-website:latest -ec "$1"; }
+as_root() { docker run --rm -i --user 0 --network none --entrypoint sh -v "$HOME:$HOME" -w "$from" fereshteh-website:latest -ec "$1"; }
 list="find $content -type f ! -name sessions.json ! -path '*/.trash/*' -print0 | sort -z | xargs -0 sha256sum"
+
+from=$data
+[ -d "$data/src/content/data" ] || from=$PWD
 
 echo "1/5 Backup to $save"
 mkdir -p "$save"
@@ -42,6 +49,13 @@ echo "3/5 Installing"
 docker load -q -i "$image"
 cp "$compose" docker-compose.yml
 docker compose config -q
+if [ "$from" != "$data" ]; then
+  # Same disk, so this only renames. The running container keeps its folders.
+  mkdir -p "$data/public" "$data/src/content"
+  as_root "for folder in $content; do mv -T \$folder $data/\$folder; done"
+  from=$data
+  echo "    Content moved to $data"
+fi
 docker compose up -d
 
 echo "4/5 Waiting for the website"

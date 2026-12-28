@@ -201,16 +201,45 @@ export async function setPasswordWithToken(
   if (!admin) {
     return null;
   }
+  storePassword(admins, admin, passwordHash);
+  return admin.email;
+}
+
+/** For signed-in people. Their own session stays, other devices sign out. */
+export async function changePassword(
+  sessionToken: string | undefined,
+  current: string,
+  next: string
+): Promise<boolean> {
+  const email = validateSession(sessionToken)?.email;
+  if (!(email && sessionToken && (await verifyLogin(email, current)))) {
+    return false;
+  }
+  const passwordHash = await Bun.password.hash(next, "argon2id");
+  const admins = readAdmins(); // read again: hashing takes a moment
+  const admin = admins.find((a) => sameEmail(a.email, email));
+  if (!admin) {
+    return false;
+  }
+  storePassword(admins, admin, passwordHash, digest(sessionToken));
+  return true;
+}
+
+function storePassword(
+  admins: Admin[],
+  admin: Admin,
+  passwordHash: string,
+  keepSession?: string
+): void {
   admin.passwordHash = passwordHash;
   admin.passwordScheme = undefined;
   admin.resetToken = null;
   admin.resetTokenExpiry = null;
   saveAdmins(admins);
-  const others = Object.entries(readSessions()).filter(
-    ([, s]) => !sameEmail(s.email, admin.email)
+  const remaining = Object.entries(readSessions()).filter(
+    ([key, s]) => key === keepSession || !sameEmail(s.email, admin.email)
   );
-  writeJson(sessionsFile(), Object.fromEntries(others), PRIVATE);
-  return admin.email;
+  writeJson(sessionsFile(), Object.fromEntries(remaining), PRIVATE);
 }
 
 /** For scripts/admin-link.ts: which accounts still need a new password. */

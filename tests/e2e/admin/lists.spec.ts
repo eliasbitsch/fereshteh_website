@@ -100,7 +100,8 @@ test("signing out closes the admin area", async ({ browser }) => {
     .getByLabel("Password", { exact: true })
     .fill("a long test sentence");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("button", { name: "Account" }).click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/admin\/login/u);
   await page.goto("http://localhost:3105/admin");
   await expect(page).toHaveURL(/\/admin\/login/u);

@@ -116,6 +116,27 @@ describe("accounts and sessions", () => {
     expect(await auth.verifyLogin(EMAIL, PASSWORD)).toBeNull();
   });
 
+  it("changes the password with the current one only", async () => {
+    const { auth } = await createAccount();
+    const [here, other] = [
+      auth.createSession(EMAIL),
+      auth.createSession(EMAIL),
+    ];
+    const link = auth.createPasswordToken(EMAIL)!;
+    const next = "a different sentence";
+    expect(await auth.changePassword(here, "wrong", next)).toBe(false);
+    expect(await auth.changePassword(undefined, PASSWORD, next)).toBe(false);
+    expect(await auth.changePassword("made up", PASSWORD, next)).toBe(false);
+    expect(auth.validateSession(other)?.email).toBe(EMAIL);
+
+    expect(await auth.changePassword(here, PASSWORD, next)).toBe(true);
+    expect(auth.validateSession(here)?.email).toBe(EMAIL);
+    expect(auth.validateSession(other)).toBeNull();
+    expect(auth.isPasswordTokenValid(link)).toBe(false);
+    expect(await auth.verifyLogin(EMAIL, PASSWORD)).toBeNull();
+    expect(await auth.verifyLogin(EMAIL, next)).toBe(EMAIL);
+  });
+
   it("lets password links expire", async () => {
     const { createPasswordToken, isPasswordTokenValid } = await load();
     const token = createPasswordToken(EMAIL, { create: true })!;

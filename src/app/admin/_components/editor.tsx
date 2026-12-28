@@ -6,7 +6,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Toaster } from "sonner";
 import { Icons } from "~/components/icons";
 import { ThemeSwitcher } from "~/components/theme-switcher";
-import { Button, buttonStyles } from "~/components/ui/button";
+import { buttonStyles } from "~/components/ui/button";
+import { Menu } from "~/components/ui/menu";
 import { cx } from "~/lib/cva";
 import type { AdminState } from "~/server/admin-state";
 import { AdminProvider, useAdmin } from "../_lib/admin-store";
@@ -20,6 +21,7 @@ import { useProjectUploads } from "../_lib/use-project-uploads";
 import { AboutView } from "./about-view";
 import { ExperienceView } from "./experience-view";
 import { HomeView } from "./home-view";
+import { PasswordDialog } from "./password-dialog";
 import { ProjectsView } from "./projects-view";
 import { SaveBar } from "./save-bar";
 import { SignedOutDialog } from "./signed-out-dialog";
@@ -142,6 +144,15 @@ function Navigation({ current }: { current: View }) {
 
 function Header() {
   const router = useRouter();
+  const [isPasswordOpen, setIsPasswordOpen] = useState(false);
+  const signOut = () =>
+    run(
+      async () => {
+        await api("POST", "/auth/logout");
+        router.replace("/admin/login");
+      },
+      { failure: "Signing out did not work" }
+    );
   return (
     <header className="bg-bg sticky top-0 z-40 border-b">
       <div className="mx-auto flex h-14 max-w-5xl items-center gap-1 px-4 sm:h-16 sm:gap-2 sm:px-6">
@@ -165,24 +176,22 @@ function Header() {
           <Icons.ExternalLink className="size-4" />
         </a>
         <ThemeSwitcher />
-        <Button
-          aria-label="Sign out"
-          onClick={() =>
-            run(
-              async () => {
-                await api("POST", "/auth/logout");
-                router.replace("/admin/login");
-              },
-              { failure: "Signing out did not work" }
-            )
-          }
-          size="icon"
-          title="Sign out"
-          variant="ghost"
-        >
-          <Icons.LogOut className="size-4.5" />
-        </Button>
+        <Menu
+          items={[
+            {
+              label: "Change password",
+              Icon: Icons.Key,
+              onSelect: () => setIsPasswordOpen(true),
+            },
+            { label: "Sign out", Icon: Icons.LogOut, onSelect: signOut },
+          ]}
+          label="Account"
+          trigger={<Icons.User className="size-4.5" />}
+        />
       </div>
+      {isPasswordOpen ? (
+        <PasswordDialog onClosed={() => setIsPasswordOpen(false)} />
+      ) : null}
     </header>
   );
 }

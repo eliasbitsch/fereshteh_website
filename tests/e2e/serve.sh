@@ -20,4 +20,5 @@ docker cp -q public/documents/. $name:/app/public/documents/
 docker exec -u 0 $name sh -c 'chown -R "$(stat -c %u:%g /app/server.js)" src public 2>/dev/null; chmod -R u+rwX,go+rwX src public'
 mkdir -p .e2e
 docker exec $name bun scripts/admin-link.ts admin@example.test --new > .e2e/link.txt
+docker exec $name bun scripts/admin-link.ts second@example.test --new > .e2e/link-second.txt
 echo "Test copy is running: http://localhost:3105"

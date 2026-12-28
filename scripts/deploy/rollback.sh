@@ -15,7 +15,9 @@ save=$HOME/backups/fereshteh-website/$stamp
 
 docker tag "fereshteh-website:before-$stamp" fereshteh-website:latest
 cp docker-compose.yml "$save/docker-compose.new.yml"
-cp "$save/docker-compose.yml" docker-compose.yml
+# Older versions expect the content in the project folder; it stays where it is.
+data=${CONTENT_DIR:-$HOME/data/fereshteh-website}
+sed -E "s#- \./(public|src)/#- $data/\1/#" "$save/docker-compose.yml" > docker-compose.yml
 
 if [ "${2:-}" = "--umami" ]; then
   docker stop umami > /dev/null

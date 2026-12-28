@@ -38,7 +38,9 @@ bun run test:e2e
 | `scripts/convert-pdf.py` | Turns a PDF into image tiles |
 | `scripts/admin-link.ts` | One-time links to choose a password |
 
-Content (mounted, never part of the image):
+Content (mounted, never part of the image). On the server it is in
+`~/data/fereshteh-website` (or `CONTENT_DIR`), outside the git folder, so a pull
+or reset never touches it:
 
 | Path | Content |
 | --- | --- |

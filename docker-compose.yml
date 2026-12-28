@@ -16,14 +16,15 @@ services:
         required: false
     networks:
       - web
+    # Outside the git folder: no pull, reset or checkout can touch the content.
     volumes:
-      - ./public/projects:/app/public/projects
-      - ./public/projects-jpg:/app/public/projects-jpg
-      - ./public/projects-thumbnails:/app/public/projects-thumbnails
-      - ./public/portfolio-images:/app/public/portfolio-images
-      - ./public/profile-picture:/app/public/profile-picture
-      - ./public/documents:/app/public/documents
-      - ./src/content/data:/app/src/content/data
+      - ${CONTENT_DIR:-../../data/fereshteh-website}/public/projects:/app/public/projects
+      - ${CONTENT_DIR:-../../data/fereshteh-website}/public/projects-jpg:/app/public/projects-jpg
+      - ${CONTENT_DIR:-../../data/fereshteh-website}/public/projects-thumbnails:/app/public/projects-thumbnails
+      - ${CONTENT_DIR:-../../data/fereshteh-website}/public/portfolio-images:/app/public/portfolio-images
+      - ${CONTENT_DIR:-../../data/fereshteh-website}/public/profile-picture:/app/public/profile-picture
+      - ${CONTENT_DIR:-../../data/fereshteh-website}/public/documents:/app/public/documents
+      - ${CONTENT_DIR:-../../data/fereshteh-website}/src/content/data:/app/src/content/data
     labels:
       - traefik.enable=true
       - traefik.http.routers.fereshteh-website.rule=Host(`fereshteh-hosseini.com`) || Host(`www.fereshteh-hosseini.com`)
