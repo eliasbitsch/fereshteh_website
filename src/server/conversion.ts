@@ -28,10 +28,9 @@ store.__pdfQueue ??= { waiting: [], running: null, states: new Map() };
 const queue = store.__pdfQueue;
 
 export function conversionState(key: string): ConversionState {
-  return (
-    queue.states.get(key) ??
-    (readManifest(key) ? { state: "ready" } : { state: "queued" })
-  );
+  const manifest = readManifest(key);
+  const isReady = manifest && !manifest.draft;
+  return queue.states.get(key) ?? { state: isReady ? "ready" : "queued" };
 }
 
 /** Converts a PDF in the background. A newer file replaces a running job. */
@@ -88,7 +87,12 @@ function runNext(): void {
       killAll(child);
     },
   };
-  queue.states.set(key, { state: "converting", done: 0, total: 0 });
+  queue.states.set(key, {
+    state: "converting",
+    done: 0,
+    total: 0,
+    isVisible: false,
+  });
 
   let message = "";
   let errorOutput = "";
@@ -102,8 +106,13 @@ function runNext(): void {
         if (data.error) {
           message = data.error;
         } else if (!stopped) {
-          const { done, total } = data;
-          queue.states.set(key, { state: "converting", done, total });
+          const { done, total, visible: isVisible = false } = data;
+          queue.states.set(key, {
+            state: "converting",
+            done,
+            total,
+            isVisible,
+          });
         }
       } catch {
         // not a progress line
@@ -164,6 +173,7 @@ export async function catchUp(): Promise<void> {
     const manifest = readManifest(key);
     const isCurrent =
       manifest?.format === FORMAT_VERSION &&
+      !manifest.draft &&
       manifest.source === (await fileHash(path));
     if (!isCurrent && existsSync(path)) {
       enqueue(key);

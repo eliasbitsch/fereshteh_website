@@ -29,9 +29,11 @@ const escapeRegExp = (value: string) =>
 
 // -- Page images --------------------------------------------------------------
 
-export function readManifest(key: string): Manifest | null {
+export const readManifest = (key: string) => readManifestIn(imageFolder(key));
+
+function readManifestIn(folder: string): Manifest | null {
   try {
-    const path = publicDir("projects-jpg", imageFolder(key), "manifest.json");
+    const path = publicDir("projects-jpg", folder, "manifest.json");
     return manifestSchema.nullable().parse(readJson(path, null));
   } catch {
     return null; // damaged: treated like a missing one, gets converted again
@@ -179,7 +181,10 @@ export function listDeleted(): DeletedProject[] {
   return deleted;
 }
 
-/** Removes deleted projects for good once they left the trash. */
+/**
+ * Runs when the server starts: removes deleted projects for good once they left
+ * the trash, and tiles that only stayed for visitors who had them open.
+ */
 export function cleanUp(): void {
   emptyOldTrash();
   const kept = new Set([
@@ -191,8 +196,20 @@ export function cleanUp(): void {
     return;
   }
   for (const entry of readdirSync(root, { withFileTypes: true })) {
-    if (entry.isDirectory() && !kept.has(entry.name)) {
-      rmSync(join(root, entry.name), { recursive: true, force: true });
+    if (!entry.isDirectory()) {
+      continue;
+    }
+    const folder = join(root, entry.name);
+    if (!kept.has(entry.name)) {
+      rmSync(folder, { recursive: true, force: true });
+      continue;
+    }
+    const manifest = readManifestIn(entry.name);
+    const used = ["manifest.json", manifest?.revision];
+    for (const name of manifest ? readdirSync(folder) : []) {
+      if (!used.includes(name)) {
+        rmSync(join(folder, name), { recursive: true, force: true });
+      }
     }
   }
 }

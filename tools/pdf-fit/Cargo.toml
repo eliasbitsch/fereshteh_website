@@ -1,0 +1,14 @@
+[package]
+name = "pdf-fit"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+lopdf = { version = "0.48", default-features = false, features = ["rayon"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+panic = "abort"
+strip = true

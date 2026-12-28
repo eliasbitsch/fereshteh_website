@@ -7,7 +7,6 @@ import { Menu } from "~/components/ui/menu";
 import type { AdminProject } from "~/lib/projects";
 import { formatBytes, projectHref } from "~/lib/projects";
 import { useFileDrop } from "../_lib/use-file-drop";
-import { Progress } from "./progress";
 
 interface ProjectRowProps {
   handle: React.ReactNode;
@@ -118,7 +117,7 @@ export function ProjectRow({
 }
 
 function Status({
-  project: { conversion, pdfBytes, title },
+  project: { conversion, pdfBytes },
   onRetry,
 }: Pick<ProjectRowProps, "project" | "onRetry">) {
   const { state } = conversion;
@@ -143,16 +142,21 @@ function Status({
       </p>
     );
   }
-  const isRunning = state === "converting" && conversion.total > 0;
-  const value = isRunning ? conversion.done / conversion.total : undefined;
+  let text = "Waiting to prepare the PDF";
+  if (state === "converting") {
+    const { done, total, isVisible } = conversion;
+    const percent = total > 0 ? `, ${Math.floor((done / total) * 100)}%` : "";
+    text = isVisible
+      ? `PDF is still being optimised${percent}. Visitors can already see it.`
+      : "Preparing the PDF. It is visible in a few seconds.";
+  }
   return (
-    <div className="mt-1.5 max-w-72">
-      <p className="text-muted-fg mb-1.5 text-[0.8125rem] tabular-nums">
-        {value === undefined
-          ? "Waiting to prepare the pages"
-          : `Preparing the pages, ${Math.round(value * 100)}%`}
-      </p>
-      <Progress label={`Preparing ${title}`} value={value} />
-    </div>
+    <p
+      className="text-muted-fg mt-0.5 flex items-start gap-1.5 text-[0.8125rem] tabular-nums"
+      data-testid="preparing"
+    >
+      <Icons.Spinner className="mt-0.5 size-3.5 shrink-0 animate-spin" />
+      {text}
+    </p>
   );
 }

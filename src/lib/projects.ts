@@ -13,6 +13,8 @@ export const manifestSchema = z.object({
   levels: z.array(z.number().positive()).min(1),
   pages: z.number(),
   micro: z.string(),
+  /** Set while only the smallest level exists and the others are on their way. */
+  draft: z.boolean().optional(),
 });
 export type Manifest = z.infer<typeof manifestSchema>;
 
@@ -40,7 +42,13 @@ export interface Project {
 export type ConversionState =
   | { state: "ready" }
   | { state: "queued" }
-  | { state: "converting"; done: number; total: number }
+  | {
+      state: "converting";
+      done: number;
+      total: number;
+      /** Visitors already see this PDF, sharper pictures are on their way. */
+      isVisible: boolean;
+    }
   | { state: "error"; message: string };
 
 export interface AdminProject extends Project {

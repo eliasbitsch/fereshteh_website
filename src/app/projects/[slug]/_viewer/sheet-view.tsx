@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Sheet } from "~/lib/sheet";
+import type { Level, Sheet } from "~/lib/sheet";
 import { pickLevel } from "~/lib/sheet";
 import { TileLayer } from "./tile-layer";
 import { useVisibleRange } from "./use-visible-range";
@@ -27,20 +27,23 @@ export function SheetView({
 }: SheetViewProps) {
   const range = useVisibleRange(scroller, page, zoom.value);
   const wanted = zoom.fitWidth
-    ? pickLevel(sheet, zoom.fitWidth * zoom.value * devicePixelRatio)
+    ? sheet.levels[
+        pickLevel(sheet, zoom.fitWidth * zoom.value * devicePixelRatio)
+      ]
     : null;
-  // The previous resolution stays below until the new one is complete.
-  const [levels, setLevels] = useState<number[]>([]);
-  if (wanted !== null && levels.at(-1) !== wanted) {
-    setLevels([...levels.filter((level) => level !== wanted), wanted]);
+  // The previous pictures stay below until the new ones are complete.
+  const [levels, setLevels] = useState<Level[]>([]);
+  if (wanted && levels.at(-1)?.id !== wanted.id) {
+    setLevels([...levels.filter(({ id }) => id !== wanted.id), wanted]);
   }
   const removal = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(removal.current), []);
 
-  const dropOthers = (complete: number) => {
+  const dropOthers = (complete: Level) => {
     clearTimeout(removal.current);
     removal.current = setTimeout(
-      () => setLevels((all) => (all.at(-1) === complete ? [complete] : all)),
+      () =>
+        setLevels((all) => (all.at(-1)?.id === complete.id ? [complete] : all)),
       FADE_MS
     );
   };
@@ -75,8 +78,8 @@ export function SheetView({
           {sheet.preview ? <Preview src={sheet.preview} /> : null}
           {levels.map((level) => (
             <TileLayer
-              key={level}
-              level={sheet.levels[level]}
+              key={level.id}
+              level={level}
               onComplete={() => dropOthers(level)}
               range={range}
             />

@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { devices, expect, test } from "@playwright/test";
+import { readSharpness, watchSharpness } from "../helpers";
 
 const zoomLabel = (page: Page) =>
   page.getByRole("button", { name: /^Zoom \d/ });
@@ -96,35 +97,12 @@ test("the page stays sharp until the sharper tiles are there", async ({
     await new Promise((resolve) => setTimeout(resolve, 500));
     await route.continue();
   });
-  // Every frame: is there a finished tile in the middle of the window?
-  await page.evaluate(() => {
-    const store = window as unknown as { blurred: number; frames: number };
-    store.blurred = 0;
-    store.frames = 0;
-    const [x, y] = [innerWidth / 2, innerHeight / 2];
-    const look = () => {
-      const isSharp = [
-        ...document.querySelectorAll('.sheet-image[data-shown][src*="-"]'),
-      ].some((image) => {
-        const r = image.getBoundingClientRect();
-        const isThere =
-          r.left <= x && r.right >= x && r.top <= y && r.bottom >= y;
-        return isThere && getComputedStyle(image).opacity === "1";
-      });
-      store.frames += 1;
-      store.blurred += isSharp ? 0 : 1;
-      requestAnimationFrame(look);
-    };
-    look();
-  });
+  await watchSharpness(page);
   for (let i = 0; i < 4; i++) {
     await page.getByRole("button", { name: "Zoom in" }).click();
   }
   await page.waitForTimeout(2500);
-  const result = await page.evaluate(() => {
-    const { blurred, frames } = window as unknown as Record<string, number>;
-    return { blurred, frames };
-  });
+  const result = await readSharpness(page);
   expect(result.frames).toBeGreaterThan(30);
   expect(result.blurred).toBe(0);
 });

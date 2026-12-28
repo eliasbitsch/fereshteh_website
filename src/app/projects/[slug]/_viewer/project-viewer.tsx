@@ -11,6 +11,7 @@ import { createSheet } from "~/lib/sheet";
 import { track } from "~/lib/track";
 import { NotReady } from "./not-ready";
 import { SheetView } from "./sheet-view";
+import { useRefresh } from "./use-refresh";
 import { useZoom } from "./use-zoom";
 import { ZoomBar } from "./zoom-bar";
 
@@ -25,6 +26,12 @@ export function ProjectViewer({ project, images }: ProjectViewerProps) {
     () => (images.kind === "none" ? null : createSheet(images)),
     [images]
   );
+  // New projects start without pictures or with small ones; the page
+  // switches to the better ones by itself and keeps its place.
+  const isPreparing =
+    images.kind === "none" ||
+    (images.kind === "pyramid" && Boolean(images.manifest.draft));
+  useRefresh(isPreparing);
   const scroller = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLDivElement>(null);
   const zoom = useZoom({ scroller, page, ratio: sheet?.ratio ?? 0 });

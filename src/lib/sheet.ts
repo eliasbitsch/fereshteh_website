@@ -14,6 +14,8 @@ export interface Tile {
 }
 
 export interface Level {
+  /** Same id, same pictures. */
+  id: string;
   /** Tiles touching the given range (fractions of the sheet height). */
   tiles: (from: number, to: number) => Tile[];
   /** Width of the whole sheet in picture pixels. */
@@ -43,6 +45,7 @@ function fromPyramid({
     const columns = Math.ceil(levelWidth / m.tileWidth);
     const rows = Math.ceil(height / m.tileHeight);
     return {
+      id: `${base}/${levelWidth}`,
       width: levelWidth,
       tiles: (from, to) => {
         const first = clamp(
@@ -96,6 +99,7 @@ function fromLegacy({ tiles }: Extract<Shown, { kind: "legacy" }>): Sheet {
     preview: null,
     levels: [
       {
+        id: tiles[0].src,
         width: tiles[0].width,
         tiles: (from, to) =>
           placed.filter((t) => t.top < to && t.top + t.height > from),

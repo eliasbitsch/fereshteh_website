@@ -6,7 +6,9 @@ import {
   orderOf,
   pdf,
   projectsOf,
+  readSharpness,
   resetProjects,
+  watchSharpness,
 } from "../helpers";
 
 const AREA =
@@ -51,6 +53,50 @@ test("several PDFs dropped at once become projects", async ({ page }) => {
   await page.goto("/projects/Delta");
   await expect(page.getByRole("heading", { name: "Delta" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Zoom in" })).toBeVisible();
+});
+
+test("a long PDF is visible early and gets sharper by itself", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(180_000);
+  await openAdmin(page, "projects");
+  await dropFiles(page, AREA, [pdf("Tall", 60, [800, 2000])]);
+  const status = page
+    .locator('[data-sortable="Tall"]')
+    .getByTestId("preparing");
+  await expect(status).toContainText("PDF is still being optimised", {
+    timeout: 20_000,
+  });
+  await expect(status.locator("svg")).toHaveCSS("animation-name", "spin");
+
+  const visitor = await context.newPage();
+  await visitor.goto("/projects/Tall");
+  const tiles = visitor.locator('.sheet-image[data-shown][src*="-"]');
+  await expect(tiles.first()).toBeVisible();
+  const early = await tiles.first().getAttribute("src");
+  const box = visitor.locator("[data-viewer-scroll]");
+  await box.evaluate((e) => {
+    e.scrollTop = e.scrollHeight / 2;
+  });
+  await visitor.waitForTimeout(1500);
+  const place = await box.evaluate((e) => e.scrollTop);
+  await watchSharpness(visitor);
+
+  // The admin page notices the end, the open project page changes over.
+  await expect(status).toBeHidden({ timeout: 120_000 });
+  await expect(page.locator('[data-sortable="Tall"]')).toContainText("PDF,");
+  const folder = early?.split("/").slice(0, -1).join("/");
+  await expect
+    .poll(() => visitor.locator(`.sheet-image[src^="${folder}/"]`).count(), {
+      timeout: 20_000,
+    })
+    .toBe(0);
+  expect(await box.evaluate((e) => e.scrollTop)).toBe(place);
+  expect((await readSharpness(visitor)).blurred).toBe(0);
+  // Whoever still has the early version open keeps its pictures.
+  expect((await visitor.request.get(early ?? "")).ok()).toBe(true);
+  await visitor.close();
 });
 
 test("only PDFs are accepted, also when a file only pretends", async ({

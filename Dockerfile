@@ -11,6 +11,13 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN bun run build
 
+# Makes PDFs quick to render, see tools/pdf-fit
+FROM rust:1.99-alpine AS pdf-fit
+WORKDIR /build
+COPY tools/pdf-fit/Cargo.toml tools/pdf-fit/Cargo.lock ./
+COPY tools/pdf-fit/src ./src
+RUN cargo test --release --locked && cargo build --release --locked
+
 FROM base AS runner
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
@@ -23,6 +30,7 @@ RUN apk add --no-cache python3 py3-pillow && \
     addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 nextjs
 
+COPY --from=pdf-fit /build/target/release/pdf-fit /usr/local/bin/pdf-fit
 COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static

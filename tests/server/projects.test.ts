@@ -90,6 +90,31 @@ describe("project list (old content files must keep working)", () => {
     expect((await getProjectImages("HAPTO")).kind).toBe("legacy");
   });
 
+  it("shows a draft, but does not count it as finished", async () => {
+    const { getProjectImages } = await load();
+    const { conversionState } = await import("~/server/conversion");
+    const path = "public/projects-jpg/hapto/manifest.json";
+    box.write(path, { ...manifest, draft: true });
+    expect((await getProjectImages("HAPTO")).kind).toBe("pyramid");
+    expect(conversionState("HAPTO").state).toBe("queued");
+    box.write(path, manifest);
+    expect(conversionState("HAPTO").state).toBe("ready");
+  });
+
+  it("removes only tiles nobody uses any more", async () => {
+    const folder = "public/projects-jpg/hapto";
+    box.write(`${folder}/manifest.json`, manifest);
+    box.write(`${folder}/abc123/1200-0-0.webp`);
+    box.write(`${folder}/def456/1200-0-0.webp`);
+    box.write("public/projects-jpg/gone/abc123/1200-0-0.webp");
+    (await load()).cleanUp();
+    expect(box.exists(`${folder}/manifest.json`)).toBe(true);
+    expect(box.exists(`${folder}/abc123/1200-0-0.webp`)).toBe(true);
+    expect(box.exists(`${folder}/def456`)).toBe(false);
+    expect(box.exists("public/projects-jpg/gone")).toBe(false);
+    expect(box.exists("public/projects-jpg/hapto-page-001.webp")).toBe(true);
+  });
+
   it("appends projects that are missing in the order file", async () => {
     box.write("public/projects/New One.pdf", "%PDF-1.4");
     expect((await titles()).at(-1)).toBe("New One");

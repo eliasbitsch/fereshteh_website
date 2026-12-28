@@ -4,9 +4,11 @@ Turns a project PDF into a small image pyramid for the project viewer.
 
     python3 convert-pdf.py <pdf> <output_dir> <base_name>
 
-Result (published in one step, visitors never see a half finished set):
+It publishes twice: after a few seconds a draft with the smallest level, so
+the project can be looked at, and later all levels. Each set is complete before
+the manifest points to it, visitors never see a half finished one.
 
-    <output_dir>/<base_name>/manifest.json
+    <output_dir>/<base_name>/manifest.json      "draft": true for the first set
     <output_dir>/<base_name>/<revision>/preview.webp
     <output_dir>/<base_name>/<revision>/<level width>-<column>-<row>.webp
 
@@ -14,6 +16,9 @@ All pages are stacked into one sheet that is SHEET_WIDTH units wide. Every
 level is a whole multiple of that width, so tile edges fall on whole pixels.
 Tiles repeat OVERLAP pixels of their right and lower neighbour; the browser can
 round positions as it likes without a gap showing between them.
+
+pdf-fit (see tools/pdf-fit) prepares the PDF first; that makes the usual Figma
+exports render up to 50 times faster. Without it everything works, only slower.
 
 Progress goes to stdout, one JSON object per line. Exit code 0 means published.
 """
@@ -26,6 +31,7 @@ import math
 import multiprocessing
 import os
 import shutil
+import subprocess
 import sys
 import threading
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -38,6 +44,7 @@ FORMAT_VERSION = 1
 
 SHEET_WIDTH = 1200
 LEVELS = (1200, 2400, 4800)
+DRAFT_LEVELS = (1200,)
 TILE_WIDTH = 2400
 TILE_HEIGHT = 1600
 OVERLAP = 2
@@ -49,7 +56,8 @@ PREVIEW_MAX_HEIGHT = 16000  # WebP allows 16383
 MICRO_WIDTH = 24
 MICRO_MAX_HEIGHT = 1200
 MAX_WORKERS = 4
-WORKER_MEMORY = 900 * 2**20
+WORKER_MEMORY = 700 * 2**20
+FIT_SECONDS = 60
 
 Image.MAX_IMAGE_PIXELS = None
 
@@ -162,18 +170,17 @@ def fit(image, width, height):
     return result
 
 
-def convert_band(pages, sheet_height, band, out_dir, preview_width):
+def convert_band(pages, sheet_height, levels, band, out_dir, preview_width):
     """
-    One band is a row of the smallest level, i.e. 4 rows of the largest one.
+    One band is a row of the smallest level, i.e. 4 rows of level 4800.
     Everything is rendered once at the largest level and reduced from there;
     that is faster than rendering each level and gives the cleanest text.
     """
-    largest = LEVELS[-1]
-    factor = largest // LEVELS[0]
+    largest = levels[-1]
+    factor = largest // levels[0]
     y = band * TILE_HEIGHT * factor
     full = sheet_height * factor
     # Overlap has to exist at every level, so read a little further down.
-    # One call per band: every call decodes the artwork again (3-4 s for big PDFs).
     end = min(y + (TILE_HEIGHT + OVERLAP) * factor, full)
     # Opened per band: PDFium keeps every decoded picture until the file closes.
     document = pdfium.PdfDocument(_pdf_path)
@@ -183,7 +190,7 @@ def convert_band(pages, sheet_height, band, out_dir, preview_width):
         document.close()
 
     count = 0
-    for level in reversed(LEVELS):
+    for level in reversed(levels):
         step = largest // level
         scaled = image if step == 1 else image.reduce(step)
         rows = factor // step
@@ -234,73 +241,128 @@ def to_webp(image, quality):
     return buffer.getvalue()
 
 
+def fit_pdf(pdf_path, work_dir):
+    """The same PDF, prepared for fast rendering; the original if that fails."""
+    fitted = os.path.join(work_dir, "fitted.pdf")
+    try:
+        subprocess.run(
+            ["pdf-fit", pdf_path, fitted],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            timeout=FIT_SECONDS,
+        )
+        document = pdfium.PdfDocument(fitted)
+        original = pdfium.PdfDocument(pdf_path)
+        same = stack_pages(document) == stack_pages(original)
+        document.close()
+        original.close()
+        if same:
+            return fitted
+        reason = "different pages"
+    except subprocess.CalledProcessError as error:
+        reason = error.stderr.decode(errors="replace").strip()
+    except (OSError, subprocess.TimeoutExpired, pdfium.PdfiumError) as error:
+        reason = str(error)
+    print(f"pdf-fit not used: {reason}", file=sys.stderr, flush=True)
+    return pdf_path
+
+
 def convert(pdf_path, output_dir, base_name):
     source = file_hash(pdf_path)
-    revision = hashlib.sha256(f"{FORMAT_VERSION}:{source}".encode()).hexdigest()[:12]
     project_dir = os.path.join(output_dir, base_name)
-    work_dir = os.path.join(project_dir, f".work-{revision}")
-    final_dir = os.path.join(project_dir, revision)
+    os.makedirs(project_dir, exist_ok=True)
+    work_dir = os.path.join(project_dir, ".work")
     shutil.rmtree(work_dir, ignore_errors=True)
     os.makedirs(work_dir)
-
     try:
-        document = pdfium.PdfDocument(pdf_path)
+        fitted = fit_pdf(pdf_path, work_dir)
+        document = pdfium.PdfDocument(fitted)
         pages, sheet_height = stack_pages(document)
         document.close()
         if not pages:
             raise ValueError("The PDF has no pages")
-
-        preview_width = min(PREVIEW_WIDTH, max(8, PREVIEW_MAX_HEIGHT * SHEET_WIDTH // sheet_height))
-        preview = Image.new("RGB", (preview_width, max(1, round(sheet_height * preview_width / SHEET_WIDTH))), "white")
         bands = math.ceil(sheet_height / TILE_HEIGHT)
-        emit(done=0, total=bands)
-
+        total = bands * 5  # the draft counts as one fifth
+        emit(done=0, total=total)
         with ProcessPoolExecutor(
             max_workers=worker_count(bands),
             mp_context=multiprocessing.get_context("fork" if hasattr(os, "fork") else None),
             initializer=start_worker,
-            initargs=(pdf_path,),
+            initargs=(fitted,),
         ) as pool:
-            jobs = [
-                pool.submit(convert_band, pages, sheet_height, band, work_dir, preview_width)
-                for band in range(bands)
-            ]
-            for done, job in enumerate(as_completed(jobs), start=1):
-                _, _, top, pixels, size = job.result()
-                preview.paste(Image.frombytes("RGB", size, pixels), (0, top))
-                emit(done=done, total=bands)
-
-        with open(os.path.join(work_dir, "preview.webp"), "wb") as handle:
-            handle.write(to_webp(preview, 45))
-        micro_height = min(MICRO_MAX_HEIGHT, max(1, round(sheet_height * MICRO_WIDTH / SHEET_WIDTH)))
-        micro = to_webp(preview.resize((MICRO_WIDTH, micro_height), Image.BOX), 30)
-
-        shutil.rmtree(final_dir, ignore_errors=True)
-        os.replace(work_dir, final_dir)
-        write_atomic(
-            os.path.join(project_dir, "manifest.json"),
-            json.dumps(
-                {
-                    "format": FORMAT_VERSION,
-                    "source": source,
-                    "revision": revision,
-                    "width": SHEET_WIDTH,
-                    "height": sheet_height,
-                    "tileWidth": TILE_WIDTH,
-                    "tileHeight": TILE_HEIGHT,
-                    "overlap": OVERLAP,
-                    "levels": list(LEVELS),
-                    "pages": len(pages),
-                    "micro": "data:image/webp;base64," + base64.b64encode(micro).decode(),
-                }
-            ),
-        )
-        for entry in os.listdir(project_dir):
-            if entry not in (revision, "manifest.json"):
-                stale = os.path.join(project_dir, entry)
-                shutil.rmtree(stale, ignore_errors=True) if os.path.isdir(stale) else os.remove(stale)
+            sheet = (pool, pages, sheet_height, project_dir, source)
+            # Never replace a full set of the same PDF by a draft.
+            shown = read_manifest(project_dir)
+            if shown.get("source") != source or shown.get("draft"):
+                publish(*sheet, DRAFT_LEVELS, lambda done: emit(done=done, total=total))
+            emit(done=bands, total=total, visible=True)
+            publish(*sheet, LEVELS, lambda done: emit(done=bands + done * 4, total=total, visible=True))
     finally:
         shutil.rmtree(work_dir, ignore_errors=True)
+
+
+def publish(pool, pages, sheet_height, project_dir, source, levels, progress):
+    """Creates the tiles of these levels and then points the manifest to them."""
+    is_draft = levels != LEVELS
+    name = f"{FORMAT_VERSION}:{source}" + (":draft" if is_draft else "")
+    revision = hashlib.sha256(name.encode()).hexdigest()[:12]
+    work_dir = os.path.join(project_dir, ".work", revision)
+    final_dir = os.path.join(project_dir, revision)
+    os.makedirs(work_dir)
+
+    preview_width = min(PREVIEW_WIDTH, max(8, PREVIEW_MAX_HEIGHT * SHEET_WIDTH // sheet_height))
+    preview = Image.new("RGB", (preview_width, max(1, round(sheet_height * preview_width / SHEET_WIDTH))), "white")
+    jobs = [
+        pool.submit(convert_band, pages, sheet_height, levels, band, work_dir, preview_width)
+        for band in range(math.ceil(sheet_height / TILE_HEIGHT))
+    ]
+    for done, job in enumerate(as_completed(jobs), start=1):
+        _, _, top, pixels, size = job.result()
+        preview.paste(Image.frombytes("RGB", size, pixels), (0, top))
+        progress(done)
+
+    with open(os.path.join(work_dir, "preview.webp"), "wb") as handle:
+        handle.write(to_webp(preview, 45))
+    micro_height = min(MICRO_MAX_HEIGHT, max(1, round(sheet_height * MICRO_WIDTH / SHEET_WIDTH)))
+    micro = to_webp(preview.resize((MICRO_WIDTH, micro_height), Image.BOX), 30)
+
+    shutil.rmtree(final_dir, ignore_errors=True)
+    os.replace(work_dir, final_dir)
+    manifest = {
+        "format": FORMAT_VERSION,
+        "source": source,
+        "revision": revision,
+        "width": SHEET_WIDTH,
+        "height": sheet_height,
+        "tileWidth": TILE_WIDTH,
+        "tileHeight": TILE_HEIGHT,
+        "overlap": OVERLAP,
+        "levels": list(levels),
+        "pages": len(pages),
+        "micro": "data:image/webp;base64," + base64.b64encode(micro).decode(),
+    }
+    if is_draft:
+        manifest["draft"] = True
+    # Visitors may have the previous set open, so its tiles stay a little longer.
+    previous = read_manifest(project_dir).get("revision")
+    remove_stale(project_dir, {revision, previous, ".work", "manifest.json"})
+    write_atomic(os.path.join(project_dir, "manifest.json"), json.dumps(manifest))
+
+
+def read_manifest(project_dir):
+    try:
+        with open(os.path.join(project_dir, "manifest.json"), encoding="utf-8") as handle:
+            return json.load(handle) or {}
+    except (OSError, ValueError):
+        return {}
+
+
+def remove_stale(project_dir, keep):
+    for entry in os.listdir(project_dir):
+        if entry not in keep:
+            stale = os.path.join(project_dir, entry)
+            shutil.rmtree(stale, ignore_errors=True) if os.path.isdir(stale) else os.remove(stale)
 
 
 def main():

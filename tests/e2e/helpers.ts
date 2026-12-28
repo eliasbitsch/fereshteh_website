@@ -60,10 +60,10 @@ export async function dropFiles(
   }
 }
 
-export const pdf = (name: string, pages = 1) => ({
+export const pdf = (name: string, pages = 1, size?: [number, number]) => ({
   name: `${name}.pdf`,
   type: "application/pdf",
-  data: makePdf(name, pages),
+  data: makePdf(name, pages, size),
 });
 
 export async function openAdmin(page: Page, view = "home") {
@@ -125,3 +125,33 @@ export async function resetProjects(
     )
     .toEqual(names.map(() => "ready"));
 }
+
+/** Looks at every frame: is there a finished tile in the middle of the window? */
+export async function watchSharpness(page: Page) {
+  await page.evaluate(() => {
+    const store = window as unknown as { blurred: number; frames: number };
+    store.blurred = 0;
+    store.frames = 0;
+    const [x, y] = [innerWidth / 2, innerHeight / 2];
+    const look = () => {
+      const isSharp = [
+        ...document.querySelectorAll('.sheet-image[data-shown][src*="-"]'),
+      ].some((image) => {
+        const r = image.getBoundingClientRect();
+        const isThere =
+          r.left <= x && r.right >= x && r.top <= y && r.bottom >= y;
+        return isThere && getComputedStyle(image).opacity === "1";
+      });
+      store.frames += 1;
+      store.blurred += isSharp ? 0 : 1;
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+}
+
+export const readSharpness = (page: Page) =>
+  page.evaluate(() => {
+    const { blurred, frames } = window as unknown as Record<string, number>;
+    return { blurred, frames };
+  });
