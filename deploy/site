@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs on the server. Fetches finished images and starts them; never builds.
 #
-#   site update <name>|--all      fetch :main, start it if it is new
+#   site update <name>|--all      fetch :live, start it if it is new
 #   site back <name> [version]    go back one version, or to a listed one
 #   site list <name>              versions on this server
 #
@@ -97,10 +97,10 @@ tidy() {
 update() {
   local id version live before
   adopt
-  # The :main tag stays here, so an unchanged build is not downloaded again
-  before=$(image_id "$IMAGE:main") || true
-  docker pull -q "$IMAGE:main" > /dev/null || die "$name: could not fetch $IMAGE:main, nothing changed"
-  id=$(image_id "$IMAGE:main")
+  # The :live tag stays here, so an unchanged build is not downloaded again
+  before=$(image_id "$IMAGE:live") || true
+  docker pull -q "$IMAGE:live" > /dev/null || die "$name: could not fetch $IMAGE:live, nothing changed"
+  id=$(image_id "$IMAGE:live")
   # A build that failed here has lost its last name now
   if [ "$(docker image inspect -f "{{len .RepoTags}}" "${before:-none}" 2> /dev/null)" = 0 ]; then
     docker rmi "$before" > /dev/null 2>&1 || true

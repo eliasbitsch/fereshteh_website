@@ -28,8 +28,8 @@ shows() { [ "$(page)" = "$1" ] || fail "the website shows '$(page)' instead of '
 # What the shared workflow does: only a finished build is pushed
 build() { # number, command
   printf 'FROM busybox:1.37\nLABEL org.opencontainers.image.revision=%s\nRUN mkdir /www && echo v%s > /www/index.html\nCMD %s\n' \
-    "$(sha "$1")" "$1" "$2" | docker build -q -t "$repo:main" - > /dev/null && docker push -q "$repo:main" > /dev/null &&
-    docker rmi "$repo:main" > /dev/null
+    "$(sha "$1")" "$1" "$2" | docker build -q -t "$repo:live" - > /dev/null && docker push -q "$repo:live" > /dev/null &&
+    docker rmi "$repo:live" > /dev/null
 }
 good='["httpd","-f","-p","3000","-h","/www"]'
 
@@ -61,10 +61,10 @@ docker run -d --name "$id-registry" -p "127.0.0.1:$port:5000" registry:3 > /dev/
 for _ in $(seq 30); do curl -fs "http://127.0.0.1:$port/v2/" > /dev/null && break; sleep 1; done
 
 build 0 "$good"
-docker pull -q "$repo:main" > /dev/null
-docker tag "$repo:main" "$id-web:latest"
-docker tag "$repo:main" "$id-foreign:keep"
-docker rmi "$repo:main" > /dev/null
+docker pull -q "$repo:live" > /dev/null
+docker tag "$repo:live" "$id-web:latest"
+docker tag "$repo:live" "$id-foreign:keep"
+docker rmi "$repo:live" > /dev/null
 docker compose -f "$work/project/docker-compose.yml" up -d --quiet-pull 2> /dev/null
 docker exec "$id-web" sh -c 'echo precious > /data/text'
 neighbour=$(docker inspect -f '{{.Id}} {{.State.StartedAt}}' "$id-neighbour")
@@ -76,7 +76,7 @@ started=$(docker inspect -f '{{.State.StartedAt}}' "$id-web")
 [ "$started" = "$(docker inspect -f '{{.State.StartedAt}}' "$id-web")" ] || fail "restarted without a new build"
 ok "nothing new, nothing restarted"
 
-printf 'FROM busybox:1.37\nRUN false\n' | docker build -q -t "$repo:main" - > /dev/null 2>&1 && fail "the broken build passed"
+printf 'FROM busybox:1.37\nRUN false\n' | docker build -q -t "$repo:live" - > /dev/null 2>&1 && fail "the broken build passed"
 "$site" update probe; shows v1; ok "broken build: v1 keeps running"
 
 build 2 '["sh","-c","echo cannot start; exit 1"]'
