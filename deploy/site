@@ -1,0 +1,185 @@
+#!/usr/bin/env bash
+# Runs on the server. Fetches finished images and starts them; never builds.
+#
+#   site update <name>|--all      fetch :main, start it if it is new
+#   site back <name> [version]    go back one version, or to a listed one
+#   site list <name>              versions on this server
+#
+# A site is described in sites/<name>.conf next to this script, see README.md.
+# Only the one service of the site is restarted, and only images this script
+# fetched itself are removed. It never touches volumes.
+set -euo pipefail
+here=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
+keep=3 # earlier versions kept next to the live one
+
+die() { echo "$*" >&2; exit 1; }
+say() { echo "$name: $*"; }
+
+load() {
+  name=$1
+  [[ $name =~ ^[a-z0-9_-]+$ && -f $here/sites/$name.conf ]] || die "Unknown site: $name"
+  PORT=3000 HEALTH_PATH=/ HEALTH_SECONDS=60
+  before_update() { :; }
+  # shellcheck source=/dev/null
+  source "$here/sites/$name.conf"
+  : "${IMAGE:?}" "${RUN_AS:?}" "${PROJECT_DIR:?}" "${SERVICE:?}" "${CONTAINER:?}"
+  state=${SITE_STATE:-$here/state}/$name
+  mkdir -p "$state"
+  touch "$state/versions" "$state/live" "$state/seen"
+  # One change at a time per site, also between the timer and a person
+  exec 9> "$state/lock"
+  flock -w 300 9 || die "$name: another update is still running"
+}
+
+image_id() { docker image inspect -f '{{.Id}}' "$1" 2> /dev/null; }
+note() { echo "$(date '+%F %T') $*" > "$state/last"; say "$*"; }
+
+# The compose file names a local image (RUN_AS). Pointing that name at another
+# image and recreating the service is the whole switch.
+start() { # version
+  docker tag "$IMAGE:$1" "$RUN_AS" &&
+    (cd "$PROJECT_DIR" && docker compose up -d --no-deps --no-build --pull never "$SERVICE") 9>&- &&
+    healthy "$(image_id "$IMAGE:$1")"
+}
+
+healthy() { # image id
+  local end=$((SECONDS + HEALTH_SECONDS)) good=0 image status restarts ip
+  while [ "$SECONDS" -lt "$end" ]; do
+    read -r image status restarts ip < <(docker inspect -f \
+      '{{.Image}} {{.State.Status}} {{.RestartCount}} {{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}' \
+      "$CONTAINER" 2> /dev/null) || true
+    [ "${image:-}" = "$1" ] || { say "the container does not run the new image"; return 1; }
+    if [ "$status" != running ] || [ "$restarts" != 0 ]; then
+      say "the container stops right after the start"
+      return 1
+    fi
+    if curl -fsS -o /dev/null --max-time 5 "http://${ip%% *}:$PORT$HEALTH_PATH" 2> /dev/null; then
+      good=$((good + 1))
+      [ "$good" -ge 3 ] && return 0
+    else
+      good=0
+    fi
+    sleep 1
+  done
+  say "no answer within $HEALTH_SECONDS seconds"
+  return 1
+}
+
+# Remembers what runs before the first update, so there is a way back from it
+adopt() {
+  [ -s "$state/live" ] && return
+  local current
+  current=$(docker inspect -f '{{.Image}}' "$CONTAINER") || die "$name: $CONTAINER is not running"
+  docker tag "$current" "$IMAGE:before"
+  echo before > "$state/versions"
+  echo before > "$state/live"
+}
+
+# Keeps the live version and the $keep newest others
+tidy() {
+  local live version n=0
+  live=$(< "$state/live")
+  : > "$state/versions.new"
+  while read -r version; do
+    if [ "$version" = "$live" ]; then
+      echo "$version" >> "$state/versions.new"
+    elif [ "$n" -lt "$keep" ]; then
+      n=$((n + 1))
+      echo "$version" >> "$state/versions.new"
+    else
+      docker rmi "$IMAGE:$version" > /dev/null 2>&1 || true
+      say "removed old version $version"
+    fi
+  done < "$state/versions"
+  mv "$state/versions.new" "$state/versions"
+}
+
+update() {
+  local id version live before
+  adopt
+  # The :main tag stays here, so an unchanged build is not downloaded again
+  before=$(image_id "$IMAGE:main") || true
+  docker pull -q "$IMAGE:main" > /dev/null || die "$name: could not fetch $IMAGE:main, nothing changed"
+  id=$(image_id "$IMAGE:main")
+  # A build that failed here has lost its last name now
+  if [ "$(docker image inspect -f "{{len .RepoTags}}" "${before:-none}" 2> /dev/null)" = 0 ]; then
+    docker rmi "$before" > /dev/null 2>&1 || true
+  fi
+  # Handled before, also when it failed or someone went back on purpose
+  [ "$id" != "$(< "$state/seen")" ] || return 0
+  version=$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$id")
+  version=${version:0:12}
+  [[ $version =~ ^[0-9a-f]{12}$ ]] || die "$name: the image does not say which commit it is"
+  live=$(< "$state/live")
+  if [ "$version" = "$live" ]; then
+    echo "$id" > "$state/seen"
+    return 0
+  fi
+
+  say "$live -> $version"
+  before_update || die "$name: the step before the update failed, nothing changed"
+  docker tag "$id" "$IMAGE:$version"
+  if start "$version"; then
+    { echo "$version"; grep -vx "$version" "$state/versions" || true; } > "$state/versions.new"
+    mv "$state/versions.new" "$state/versions"
+    echo "$version" > "$state/live"
+    echo "$id" > "$state/seen"
+    note "$version is live"
+    tidy
+  else
+    docker logs --tail 30 "$CONTAINER" > "$state/failed.log" 2>&1 || true
+    start "$live" || die "$name: $version failed and $live does not answer either"
+    echo "$id" > "$state/seen"
+    docker rmi "$IMAGE:$version" > /dev/null 2>&1 || true
+    note "$version failed, $live is live again, see $state/failed.log"
+    return 1
+  fi
+}
+
+back() { # [version]
+  local live target
+  live=$(< "$state/live")
+  if [ -n "${1:-}" ]; then
+    target=$(grep -x -m1 "$1.*" "$state/versions") || die "$name: $1 is not on this server, see: site list $name"
+  else
+    target=$(grep -x -A1 "$live" "$state/versions" | sed -n 2p)
+    [ -n "$target" ] || die "$name: there is no earlier version"
+  fi
+  [ "$target" != "$live" ] || die "$name: $target is live already"
+  if start "$target"; then
+    echo "$target" > "$state/live"
+    note "back on $target, stays there until the next build of main"
+  else
+    start "$live" || die "$name: neither $target nor $live answers"
+    note "$target failed, $live is live again"
+    return 1
+  fi
+}
+
+list() {
+  local version live
+  live=$(< "$state/live")
+  while read -r version; do
+    printf '%s %-12s %s\n' "$([ "$version" = "$live" ] && echo '*' || echo ' ')" "$version" \
+      "$(docker image inspect -f '{{slice .Created 0 16}}' "$IMAGE:$version" 2> /dev/null || echo missing)"
+  done < "$state/versions"
+  [ ! -f "$state/last" ] || echo "Last: $(< "$state/last")"
+}
+
+usage="Usage: site update <name>|--all | site back <name> [version] | site list <name>"
+[ $# -ge 2 ] || die "$usage"
+case $1 in
+  update)
+    if [ "$2" = --all ]; then
+      failed=0
+      for conf in "$here"/sites/*.conf; do
+        "$0" update "$(basename "$conf" .conf)" || failed=1
+      done
+      exit "$failed"
+    fi
+    load "$2" && update
+    ;;
+  back) load "$2" && back "${3:-}" ;;
+  list) load "$2" && list ;;
+  *) die "$usage" ;;
+esac

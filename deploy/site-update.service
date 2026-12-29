@@ -1,0 +1,9 @@
+[Unit]
+Description=Fetch and start new website images
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=elias
+ExecStart=/home/elias/deploy/site update --all
