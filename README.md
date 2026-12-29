@@ -75,8 +75,11 @@ Passwords are stored as argon2id. Hashes in the old format are never accepted.
 
 ## Deployment
 
-`docker compose` needs `UMAMI_DB_PASSWORD` and `UMAMI_APP_SECRET` in the
-environment file. Updates run on the server, inside the project folder:
+GitHub builds the image and the server fetches it, see [deploy](deploy/README.md).
+
+The older scripts are only needed when the compose file or Umami changes. `docker
+compose` needs `UMAMI_DB_PASSWORD` and `UMAMI_APP_SECRET` in the environment
+file. They run on the server, inside the project folder:
 
 ```bash
 bash update.sh <image.tar.gz> <docker-compose.yml>   # backs up, installs, compares
