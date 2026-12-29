@@ -2,7 +2,7 @@
 # image once, and publishes it to ghcr.io/<owner>/<repository>.
 #
 #   :<commit>  every published build
-#   :main      the build the server fetches, moves only on the default branch
+#   :live      the build the server fetches, moves only on the default branch
 #
 # If the build or the start fails, nothing is published and the server keeps
 # the version it has.
@@ -89,16 +89,28 @@ jobs:
         run: |
           docker push -q "$IMAGE:$GITHUB_SHA"
           if [ "$IS_MAIN" = true ]; then
-            docker tag "$IMAGE:$GITHUB_SHA" "$IMAGE:main"
-            docker push -q "$IMAGE:main"
+            docker tag "$IMAGE:$GITHUB_SHA" "$IMAGE:live"
+            docker push -q "$IMAGE:live"
           fi
           docker image inspect -f '{{.Size}}' "$IMAGE:$GITHUB_SHA" |
             awk '{printf "Published, %d MB unpacked\n", $1 / 1e6}' >> "$GITHUB_STEP_SUMMARY"
 
+      # Only builds of this workflow count: their tags are full commit numbers.
+      # Images from elsewhere in the same package are never touched.
       - name: Remove old builds from the registry
         if: github.ref_name == github.event.repository.default_branch
-        uses: actions/delete-package-versions@e5bc658cc4c965c472efe991f8beea3981499c55 # v5.0.0
-        with:
-          package-name: ${{ github.event.repository.name }}
-          package-type: container
-          min-versions-to-keep: ${{ inputs.keep }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEEP: ${{ inputs.keep }}
+        run: |
+          versions=/users/$GITHUB_REPOSITORY_OWNER/packages/container/$(basename "${GITHUB_REPOSITORY,,}")/versions
+          gh api --paginate --slurp "$versions?per_page=100" | jq -r --argjson keep "$KEEP" '
+            [add[] | select(.metadata.container.tags as $t
+              | ($t | any(test("^[0-9a-f]{40}$"))) and ($t | all(test("^[0-9a-f]{40}$|^live$"))))]
+            | sort_by(.created_at) | reverse | .[$keep:][]
+            | select(.metadata.container.tags | index("live") | not)
+            | "\(.id) \(.metadata.container.tags[0])"' |
+            while read -r id tag; do
+              gh api -X DELETE "$versions/$id" < /dev/null
+              echo "removed $tag"
+            done

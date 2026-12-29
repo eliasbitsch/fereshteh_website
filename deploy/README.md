@@ -2,8 +2,8 @@
 
 A push to `main` is tested, built and started once on GitHub
 (`.github/workflows/ci.yml`, `image.yml`). Only an image that answers is
-published to `ghcr.io/<owner>/<repository>`. The server looks for a new `:main`
-every two minutes, starts it and checks the page. If it does not answer, the
+published to `ghcr.io/<owner>/<repository>`. The server looks for a new `:live`
+image every two minutes, starts it and checks the page. If it does not answer, the
 version before runs again. A failed build never reaches the server.
 
 The server fetches; GitHub has no key to the server. Pull requests are only
